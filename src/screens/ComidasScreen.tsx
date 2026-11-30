@@ -57,6 +57,11 @@ export function ComidasScreen() {
   const [targetFecha] = useState(
     (location.state as { fecha?: string } | null)?.fecha ?? toISODate(new Date()),
   );
+  // Posición exacta del scroll de la lista al salir a ver una receta (ver `abrirFicha`). Si viene,
+  // se restaura tal cual en vez de colocar `targetFecha` arriba. Solo se lee al montar.
+  const restoreScrollRef = useRef<number | null>(
+    (location.state as { scrollTop?: number } | null)?.scrollTop ?? null,
+  );
   const [platos, setPlatos] = useState<Plato[]>([]);
   const [comidas, setComidas] = useState<Comida[]>([]);
   const [prefs, setPrefs] = useState<Preferencias | null>(null);
@@ -147,8 +152,23 @@ export function ComidasScreen() {
   // fecha cae en la semana visible; si no (p. ej. navegando con ‹/› a otra semana), vuelve al
   // principio. Ported de comidas-app: doble rAF para medir tras el layout real, retry de
   // respaldo, y la lista oculta hasta el primer intento para que no se vea el salto desde el lunes.
+  // Restauración exacta al volver de una receta: síncrona y antes del primer pintado, así que no
+  // hay salto ni animación. Va antes que el efecto de abajo, que consume `restoreScrollRef`.
+  useLayoutEffect(() => {
+    if (loading || restoreScrollRef.current === null || !dayListRef.current) return;
+    dayListRef.current.scrollTop = restoreScrollRef.current;
+    hasScrolledRef.current = true;
+    setReadyToReveal(true);
+  }, [loading]);
+
   useEffect(() => {
     if (loading) return;
+
+    // Primera colocación tras volver de una receta: ya restaurada arriba, no hay que moverla.
+    if (restoreScrollRef.current !== null) {
+      restoreScrollRef.current = null;
+      return;
+    }
 
     function scrollToTarget() {
       const container = dayListRef.current;
@@ -197,10 +217,13 @@ export function ComidasScreen() {
   }
 
   // Abre la receta en la pantalla de Platos. Antes de salir deja en la entrada actual del
-  // historial la semana y el día en los que estamos, para que al volver (botón o swipe) aterrice
-  // en el mismo sitio en vez de saltar a la semana de hoy.
+  // historial la semana y el scroll exacto en los que estamos, para que al volver (botón o swipe)
+  // aterrice en el mismo punto, sin saltos.
   function abrirFicha(platoId: string, fecha: string) {
-    navigate('/comidas', { replace: true, state: { weekOffset, fecha } });
+    navigate('/comidas', {
+      replace: true,
+      state: { weekOffset, fecha, scrollTop: dayListRef.current?.scrollTop ?? 0 },
+    });
     navigate('/comidas/platos', { state: { platoId } });
   }
 
