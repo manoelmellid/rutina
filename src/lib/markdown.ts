@@ -3,10 +3,28 @@ import DOMPurify from 'dompurify';
 
 // Los enlaces externos se abren fuera de la app: en una PWA standalone un <a> normal
 // reemplazaría la propia app por la web enlazada, sin botón de volver.
+// Las imágenes con ruta relativa (`imagenes/0279.gif`) cuelgan de /gym/ — ahí viven los GIFs de la
+// app (public/gym/, se copian con `npm run gym:gifs`). Rutas absolutas, https:, data: y blob: no se tocan.
+const RUTA_IMAGENES = '/gym/';
+const RUTA_ABSOLUTA_RE = /^([a-z][a-z0-9+.-]*:|\/|#)/i;
+
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (node.tagName === 'A' && node.hasAttribute('href')) {
-    node.setAttribute('target', '_blank');
-    node.setAttribute('rel', 'noopener noreferrer');
+    // Un enlace relativo a otro archivo (`registro_gimnasio.md`) no lleva a ningún sitio dentro
+    // de la app (abriría la propia PWA): se deja como texto, sin enlace.
+    if (!RUTA_ABSOLUTA_RE.test(node.getAttribute('href') ?? '')) {
+      node.removeAttribute('href');
+    } else {
+      node.setAttribute('target', '_blank');
+      node.setAttribute('rel', 'noopener noreferrer');
+    }
+  }
+  if (node.tagName === 'IMG') {
+    const src = node.getAttribute('src');
+    if (src && !RUTA_ABSOLUTA_RE.test(src)) {
+      node.setAttribute('src', RUTA_IMAGENES + src.replace(/^(\.\/)+/, ''));
+    }
+    node.setAttribute('loading', 'lazy');
   }
 });
 
