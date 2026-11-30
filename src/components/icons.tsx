@@ -139,3 +139,21 @@ export function IconXmark({ className }: IconProps) {
     </svg>
   );
 }
+
+/** arrow.left.arrow.right — cambiar/asignar plato (dibujado a mano; sustituible por el SF Symbol real). */
+export function IconCambiar({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 8H19M15.5 4.5L19 8L15.5 11.5" />
+      <path d="M20 16H5M8.5 12.5L5 16L8.5 19.5" />
+    </svg>
+  );
+}

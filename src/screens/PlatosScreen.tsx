@@ -34,9 +34,12 @@ export function PlatosScreen() {
   const location = useLocation();
   // Se puede llegar aquí con un plato concreto ya elegido (ej. tocar la ficha desde
   // la vista de Semana). Solo se lee al montar; después manda el estado local.
-  const [selectedId, setSelectedId] = useState<string | null>(
-    (location.state as { platoId?: string } | null)?.platoId ?? null,
-  );
+  const platoIdInicial = (location.state as { platoId?: string } | null)?.platoId ?? null;
+  const [selectedId, setSelectedId] = useState<string | null>(platoIdInicial);
+  // Entrada directa a una receta (desde Comidas): esa receta ES la pantalla, no un detalle de la
+  // lista. Atrás (botón o swipe), guardar o borrar salen de Platos hacia donde se vino, nunca a la
+  // lista de platos. Solo se evalúa al montar; si se sale de la receta ya no hay nada que mostrar.
+  const entradaDirecta = useRef(platoIdInicial !== null).current;
   // Un plato recién creado con "+" vive solo aquí hasta que se pulsa "Guardar cambios" — no se
   // escribe en IndexedDB al crearlo (a diferencia de antes), así que "atrás" sin guardar no deja
   // rastro y no hace falta revertir nada.
@@ -48,11 +51,19 @@ export function PlatosScreen() {
   const selectedPlato =
     draftPlato && draftPlato.id === selectedId ? draftPlato : (platos.find((p) => p.id === selectedId) ?? null);
 
-  const { close: closeDetail } = useSubViewHistory(selectedId !== null, () => {
+  // En entrada directa no se apila entrada sintética en el historial: el "atrás" nativo ya
+  // vuelve a la pantalla de origen por sí solo.
+  const { close: closeDetail } = useSubViewHistory(selectedId !== null && !entradaDirecta, () => {
     setDraftPlato(null);
     setSelectedId(null);
   });
 
+  // Sale de la receta abierta por entrada directa hacia la pantalla de origen. Si no hay
+  // historial previo (recarga sobre esta URL), cae a Comidas.
+  function salirAOrigen() {
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    else navigate('/comidas', { replace: true });
+  }
   // Al volver del detalle, restaura el scroll de la lista (síncrono, antes de pintar).
   useLayoutEffect(() => {
     if (selectedPlato) return;
@@ -82,8 +93,8 @@ export function PlatosScreen() {
     if (selectedPlato) {
       setTitle(draftPlato ? 'Nuevo plato' : selectedPlato.nombre);
       setTopLeftBack({
-        label: 'Platos',
-        onClick: closeDetail,
+        label: entradaDirecta ? 'Comidas' : 'Platos',
+        onClick: entradaDirecta ? salirAOrigen : closeDetail,
       });
       setTopRightAction(null);
     } else {
@@ -96,7 +107,7 @@ export function PlatosScreen() {
       setTopLeftBack(null);
       setTopRightAction(null);
     };
-  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail]);
+  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail, entradaDirecta]);
 
   const filtered = useMemo(() => {
     const sorted = [...platos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -128,6 +139,12 @@ export function PlatosScreen() {
     setPlatos((prev) =>
       prev.some((p) => p.id === plato.id) ? prev.map((p) => (p.id === plato.id ? plato : p)) : [...prev, plato],
     );
+    // En entrada directa se mantiene la receta en pantalla hasta que se sale, para que no
+    // parpadee la lista de platos durante la transición.
+    if (entradaDirecta) {
+      salirAOrigen();
+      return;
+    }
     setDraftPlato(null);
     setSelectedId(null);
   }
@@ -135,6 +152,12 @@ export function PlatosScreen() {
   async function handleDeletePlato(id: string) {
     await deletePlato(id);
     setPlatos((prev) => prev.filter((p) => p.id !== id));
+    // En entrada directa se mantiene la receta en pantalla hasta que se sale, para que no
+    // parpadee la lista de platos durante la transición.
+    if (entradaDirecta) {
+      salirAOrigen();
+      return;
+    }
     setDraftPlato(null);
     setSelectedId(null);
   }
