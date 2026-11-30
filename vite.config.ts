@@ -29,7 +29,8 @@ export default defineConfig({
       },
       workbox: {
         // App shell caching only — no offline data strategy needed (all data lives in IndexedDB).
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        // gif: los ejercicios de Gym (public/gym/) tienen que verse en el gimnasio sin cobertura.
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,gif}'],
       },
     }),
   ],

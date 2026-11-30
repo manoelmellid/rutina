@@ -97,6 +97,10 @@
   text-decoration: none;
 }
 
+.markdown a:not([href]) {
+  color: inherit;
+}
+
 .markdown a:hover {
   text-decoration: underline;
 }
@@ -162,8 +166,11 @@
 }
 
 .markdown img {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin: 12px auto;
+  border-radius: 10px;
 }
 
 .markdown del {
