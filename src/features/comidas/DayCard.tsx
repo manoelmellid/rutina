@@ -1,5 +1,6 @@
 import styles from './DayCard.module.css';
 import { formatDayLabel, isSameDate } from '../../lib/week';
+import { IconCambiar } from '../../components/icons';
 import type { Comida, TipoComida } from '../../lib/db';
 
 const TIPOS: { tipo: TipoComida; label: string }[] = [
@@ -48,20 +49,24 @@ export function DayCard({ date, getComida, getPlatoNombre, onTapSlot, onOpenPlat
 
         return (
           <div key={tipo} className={styles.row}>
-            <button type="button" className={styles.rowMain} onClick={() => onTapSlot(tipo)}>
+            {/* Con plato: tocar la fila abre su receta. Sin plato (vacío, Tupper/Fuera o plato
+                eliminado) no hay receta que abrir, así que la fila abre el selector. */}
+            <button
+              type="button"
+              className={styles.rowMain}
+              onClick={() => (platoId ? onOpenPlato(platoId) : onTapSlot(tipo))}
+            >
               <span className={styles.tipo}>{label}</span>
               <span className={`${styles.valor} ${valorClass}`}>{valor}</span>
             </button>
-            {platoId && (
-              <button
-                type="button"
-                className={styles.ficha}
-                onClick={() => onOpenPlato(platoId)}
-                aria-label={`Ver ficha de ${valor}`}
-              >
-                ›
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.cambiar}
+              onClick={() => onTapSlot(tipo)}
+              aria-label={platoId ? `Cambiar ${label.toLowerCase()}` : `Asignar ${label.toLowerCase()}`}
+            >
+              <IconCambiar />
+            </button>
           </div>
         );
       })}

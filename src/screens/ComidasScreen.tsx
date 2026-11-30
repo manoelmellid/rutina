@@ -196,6 +196,14 @@ export function ComidasScreen() {
     setComidas((prev) => [...prev.filter((x) => x.id !== c.id), c]);
   }
 
+  // Abre la receta en la pantalla de Platos. Antes de salir deja en la entrada actual del
+  // historial la semana y el día en los que estamos, para que al volver (botón o swipe) aterrice
+  // en el mismo sitio en vez de saltar a la semana de hoy.
+  function abrirFicha(platoId: string, fecha: string) {
+    navigate('/comidas', { replace: true, state: { weekOffset, fecha } });
+    navigate('/comidas/platos', { state: { platoId } });
+  }
+
   function openSlot(fecha: string, tipo: TipoComida) {
     scrollPosRef.current = dayListRef.current?.scrollTop ?? 0;
     setSelection({ fecha, tipo });
@@ -369,7 +377,7 @@ export function ComidasScreen() {
                 getComida={(tipo) => getComida(fecha, tipo)}
                 getPlatoNombre={getPlatoNombre}
                 onTapSlot={(tipo) => openSlot(fecha, tipo)}
-                onOpenPlato={(platoId) => navigate('/comidas/platos', { state: { platoId } })}
+                onOpenPlato={(platoId) => abrirFicha(platoId, fecha)}
               />
             </div>
           );
