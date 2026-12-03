@@ -23,12 +23,14 @@ export function Layout() {
   const [topRightAction, setTopRightAction] = useState<TopBarAction | TopBarAction[] | null>(null);
   const [topLeftBack, setTopLeftBack] = useState<TopBarBack | null>(null);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
+  const [cabeceraPropia, setCabeceraPropia] = useState(false);
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const title = customTitle ?? TITLES[location.pathname] ?? 'Rutina';
 
   const setTitle = useCallback((t: string | null) => setCustomTitle(t), []);
   const context = useMemo<LayoutContext>(
-    () => ({ setTopRightAction, setTopLeftBack, setTitle }),
-    [setTopRightAction, setTopLeftBack, setTitle],
+    () => ({ setTopRightAction, setTopLeftBack, setTitle, setCabeceraPropia, headerSlot }),
+    [setTopRightAction, setTopLeftBack, setTitle, headerSlot],
   );
 
   // Descuento silencioso de la despensa al llegar el día de un plato planificado (Fase 5).
@@ -40,7 +42,12 @@ export function Layout() {
 
   return (
     <div className={styles.page}>
-      <TopBar title={title} action={topRightAction} back={topLeftBack} />
+      <TopBar
+        title={title}
+        action={topRightAction}
+        back={topLeftBack}
+        slotRef={cabeceraPropia ? setHeaderSlot : undefined}
+      />
       <main className={`${styles.content} app-content-scroll`}>
         <Outlet context={context} />
       </main>

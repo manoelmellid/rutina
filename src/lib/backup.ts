@@ -4,6 +4,7 @@ import {
   type Categoria,
   type Comida,
   type DespensaEntry,
+  type Entreno,
   type GymDoc,
   type Ingrediente,
   type ItemCompra,
@@ -21,7 +22,7 @@ import {
 } from './migrations';
 
 interface BackupData {
-  formatVersion: 1 | 2 | 3 | 4;
+  formatVersion: 1 | 2 | 3 | 4 | 5;
   exportedAt: string;
   platos: Plato[];
   comidas: Comida[];
@@ -31,12 +32,13 @@ interface BackupData {
   despensa?: DespensaEntry[];
   preferencias?: Preferencias | null;
   gymDoc?: GymDoc | null;
+  entrenos?: Entreno[];
 }
 
 export async function exportBackup(): Promise<void> {
   const db = await getDB();
   const data: BackupData = {
-    formatVersion: 4,
+    formatVersion: 5,
     exportedAt: new Date().toISOString(),
     platos: await db.getAll('platos'),
     comidas: await db.getAll('comidas'),
@@ -46,6 +48,7 @@ export async function exportBackup(): Promise<void> {
     despensa: await db.getAll('despensa'),
     preferencias: (await db.get('preferencias', 'main')) ?? null,
     gymDoc: (await db.get('gymDoc', 'main')) ?? null,
+    entrenos: await db.getAll('entrenos'),
   };
 
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -77,7 +80,8 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
     data.formatVersion !== 1 &&
     data.formatVersion !== 2 &&
     data.formatVersion !== 3 &&
-    data.formatVersion !== 4
+    data.formatVersion !== 4 &&
+    data.formatVersion !== 5
   ) {
     throw new Error('Formato de backup no reconocido');
   }
@@ -93,6 +97,8 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
       'despensa',
       'preferencias',
       'gymDoc',
+      'entrenos',
+      'entrenoBorradores',
     ],
     'readwrite',
   );
@@ -107,6 +113,8 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
       tx.objectStore('despensa').clear(),
       tx.objectStore('preferencias').clear(),
       tx.objectStore('gymDoc').clear(),
+      tx.objectStore('entrenos').clear(),
+      tx.objectStore('entrenoBorradores').clear(),
     ]);
   }
 
@@ -146,6 +154,10 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
 
   if (data.gymDoc) {
     await tx.objectStore('gymDoc').put({ ...data.gymDoc, id: 'main' });
+  }
+
+  for (const entreno of data.entrenos ?? []) {
+    await tx.objectStore('entrenos').put(entreno);
   }
 
   await tx.done;
