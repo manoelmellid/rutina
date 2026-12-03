@@ -106,6 +106,43 @@ export interface GymDoc {
   subidoEn: string; // ISO
 }
 
+/** Una serie hecha. `peso: null` = peso corporal. */
+export interface SerieRegistrada {
+  peso: number | null; // kg
+  reps: number; // repeticiones, o segundos si la unidad del ejercicio es 's'
+}
+
+export interface EjercicioRegistrado {
+  nombre: string; // sin el "Ejercicio N ·" — es la clave para encontrar la "Última" vez
+  unidad: 'reps' | 's';
+  series: SerieRegistrada[];
+  nota: string;
+  inicio: number; // epoch ms en que se empezó a rellenar: da el orden en el que se hizo
+}
+
+/** Entreno guardado. Uno por (fecha, sesión): volver a guardar el mismo día lo actualiza. */
+export interface Entreno {
+  id: string; // `${fecha}__${dia}`
+  fecha: string; // YYYY-MM-DD
+  dia: number; // día de la semana de la sesión del .md (0 = domingo), no el de la fecha
+  titulo: string; // encabezado de la sesión ("Martes – Upper A")
+  ejercicios: EjercicioRegistrado[];
+  guardadoEn: string; // ISO
+}
+
+/** Lo tecleado en un ejercicio y aún sin guardar (texto tal cual). */
+export interface EjercicioBorrador {
+  filas: { peso: string; reps: string }[];
+  nota: string;
+  inicio: number | null;
+}
+
+export interface BorradorEntreno {
+  id: string; // String(dia) — como mucho un borrador por sesión
+  fecha: string; // YYYY-MM-DD en que se empezó a escribir: será la fecha del entreno
+  ejercicios: Record<string, EjercicioBorrador>; // por nombre de ejercicio
+}
+
 interface RutinaDB extends DBSchema {
   platos: {
     key: string;
@@ -141,10 +178,18 @@ interface RutinaDB extends DBSchema {
     key: string;
     value: GymDoc;
   };
+  entrenos: {
+    key: string;
+    value: Entreno;
+  };
+  entrenoBorradores: {
+    key: string;
+    value: BorradorEntreno;
+  };
 }
 
 const DB_NAME = 'rutina-db';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 let dbPromise: Promise<IDBPDatabase<RutinaDB>> | null = null;
 
@@ -183,6 +228,14 @@ export function getDB(): Promise<IDBPDatabase<RutinaDB>> {
         // v4 store (aditivo, sin backfill: no hay datos previos)
         if (!db.objectStoreNames.contains('gymDoc')) {
           db.createObjectStore('gymDoc', { keyPath: 'id' });
+        }
+
+        // v5 stores (aditivos): registro de entrenos de Gym
+        if (!db.objectStoreNames.contains('entrenos')) {
+          db.createObjectStore('entrenos', { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains('entrenoBorradores')) {
+          db.createObjectStore('entrenoBorradores', { keyPath: 'id' });
         }
 
         // v3 field backfill on existing rows (skips fresh installs, where oldVersion === 0)
@@ -341,6 +394,41 @@ export async function setGymDoc(doc: Omit<GymDoc, 'id'>): Promise<void> {
 export async function clearGymDoc(): Promise<void> {
   const db = await getDB();
   await db.delete('gymDoc', 'main');
+}
+
+// ---------------------------------------------------------------------------
+// Gym: entrenos guardados y borradores
+// ---------------------------------------------------------------------------
+
+export async function getAllEntrenos(): Promise<Entreno[]> {
+  const db = await getDB();
+  return db.getAll('entrenos');
+}
+
+export async function saveEntreno(entreno: Entreno): Promise<void> {
+  const db = await getDB();
+  await db.put('entrenos', entreno);
+}
+
+export async function deleteEntrenos(ids: string[]): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('entrenos', 'readwrite');
+  await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
+}
+
+export async function getBorrador(dia: number): Promise<BorradorEntreno | null> {
+  const db = await getDB();
+  return (await db.get('entrenoBorradores', String(dia))) ?? null;
+}
+
+export async function saveBorrador(borrador: BorradorEntreno): Promise<void> {
+  const db = await getDB();
+  await db.put('entrenoBorradores', borrador);
+}
+
+export async function deleteBorrador(dia: number): Promise<void> {
+  const db = await getDB();
+  await db.delete('entrenoBorradores', String(dia));
 }
 
 // ---------------------------------------------------------------------------
@@ -564,6 +652,8 @@ export async function clearAllData(): Promise<void> {
     db.clear('preferencias'),
     db.clear('categorias'),
     db.clear('gymDoc'),
+    db.clear('entrenos'),
+    db.clear('entrenoBorradores'),
   ]);
   // Re-seed the category catalog — losing it would break PlatoDetail/Ajustes until reload.
   const tx = db.transaction('categorias', 'readwrite');

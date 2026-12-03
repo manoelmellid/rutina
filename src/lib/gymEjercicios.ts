@@ -1,0 +1,106 @@
+// Divide el markdown de una sesión (ver gymSesiones.ts) en ejercicios (`###`) y saca de cada uno
+// lo que la pantalla necesita: nombre, nº de series, peso de partida y los apartados plegables.
+//
+// Formato esperado:
+//   ### Ejercicio 1 · Press de pecho
+//   ![…](imagenes/….gif)
+//   **3 x 8-10** &emsp;·&emsp; **39 kg** &emsp;·&emsp; **Descanso 90 s**
+//   **Ejecución**
+//   1. …
+//   **Notas**
+//   - …
+
+export interface EjercicioSesion {
+  nombre: string;
+  /** Markdown visible siempre: título, GIF y línea de series/peso/descanso. */
+  cabecera: string;
+  ejecucion: string;
+  notas: string;
+  /** null = el bloque no dice cuántas series: no es un ejercicio que se registre. */
+  series: number | null;
+  /** Peso de partida tal como se escribe en el campo ('' = sin peso / corporal). */
+  peso: string;
+  unidad: 'reps' | 's';
+}
+
+export interface SesionDividida {
+  intro: string;
+  ejercicios: EjercicioSesion[];
+}
+
+const EJERCICIO_RE = /^ {0,3}###\s+(.*)$/;
+const VALLA_RE = /^ {0,3}(```|~~~)/;
+const APARTADO_RE = /^\*\*\s*(ejecuci[oó]n|notas)\s*:?\s*\*\*\s*:?\s*$/i;
+const PREFIJO_RE = /^ejercicio\s+\d+\s*[·.:\-–—]\s*/i;
+
+/** Quita los separadores `---` y huecos del final (en el .md separan sesiones). */
+function recortar(lineas: string[]): string {
+  const copia = [...lineas];
+  while (copia.length && /^\s*(-{3,}|\*{3,})?\s*$/.test(copia[copia.length - 1])) copia.pop();
+  return copia.join('\n').trim();
+}
+
+function leerFicha(cabecera: string): Pick<EjercicioSesion, 'series' | 'peso' | 'unidad'> {
+  for (const linea of cabecera.split('\n')) {
+    const negritas = [...linea.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1].trim());
+    const series = negritas.find((t) => /^\d+\s*x(\s|$)/i.test(t));
+    if (!series) continue;
+    const kg = negritas.map((t) => /(\d+(?:[.,]\d+)?)\s*kg\b/i.exec(t)).find(Boolean);
+    return {
+      series: Number.parseInt(series, 10),
+      peso: kg ? kg[1].replace('.', ',') : '',
+      unidad: /\d\s*s\b/.test(series) ? 's' : 'reps',
+    };
+  }
+  // Formato antiguo: "- **Series x reps:** 3 x 12-20 (5 kg)".
+  const antiguo = /series[^\n]*?\*\*\s*(\d+)\s*x([^\n]*)/i.exec(cabecera);
+  if (antiguo) {
+    const kg = /(\d+(?:[.,]\d+)?)\s*kg\b/i.exec(antiguo[2]);
+    return { series: Number(antiguo[1]), peso: kg ? kg[1].replace('.', ',') : '', unidad: 'reps' };
+  }
+  return { series: null, peso: '', unidad: 'reps' };
+}
+
+function leerEjercicio(titulo: string, lineas: string[]): EjercicioSesion {
+  const partes: Record<'cabecera' | 'ejecucion' | 'notas', string[]> = { cabecera: [], ejecucion: [], notas: [] };
+  let actual: keyof typeof partes = 'cabecera';
+  for (const linea of lineas) {
+    const apartado = APARTADO_RE.exec(linea.trim());
+    if (apartado) {
+      actual = apartado[1].toLowerCase() === 'notas' ? 'notas' : 'ejecucion';
+      continue;
+    }
+    partes[actual].push(linea);
+  }
+  const cabecera = recortar(partes.cabecera);
+  return {
+    nombre: titulo.replace(PREFIJO_RE, '').trim(),
+    cabecera,
+    ejecucion: recortar(partes.ejecucion),
+    notas: recortar(partes.notas),
+    ...leerFicha(cabecera),
+  };
+}
+
+export function dividirEjercicios(sesion: string): SesionDividida {
+  const intro: string[] = [];
+  const bloques: { titulo: string; lineas: string[] }[] = [];
+  let enValla = false;
+  for (const linea of sesion.split('\n')) {
+    if (VALLA_RE.test(linea)) enValla = !enValla;
+    const enc = enValla ? null : EJERCICIO_RE.exec(linea);
+    if (enc) bloques.push({ titulo: enc[1].trim(), lineas: [linea] });
+    else if (bloques.length) bloques[bloques.length - 1].lineas.push(linea);
+    else intro.push(linea);
+  }
+
+  const ejercicios = bloques.map((b) => leerEjercicio(b.titulo, b.lineas));
+  // El nombre identifica lo registrado: dos iguales en la misma sesión no pueden compartirlo.
+  const vistos = new Map<string, number>();
+  for (const e of ejercicios) {
+    const n = (vistos.get(e.nombre) ?? 0) + 1;
+    vistos.set(e.nombre, n);
+    if (n > 1) e.nombre = `${e.nombre} (${n})`;
+  }
+  return { intro: recortar(intro), ejercicios };
+}

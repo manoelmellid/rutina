@@ -18,9 +18,12 @@ interface TopBarProps {
   title: string;
   action: TopBarAction | TopBarAction[] | null;
   back?: TopBarBack | null;
+  /** Si llega, la cabecera es de la pantalla: solo se pinta el contenedor donde ella la monta. */
+  slotRef?: (el: HTMLElement | null) => void;
 }
 
-export function TopBar({ title, action, back }: TopBarProps) {
+export function TopBar({ title, action, back, slotRef }: TopBarProps) {
+  if (slotRef) return <header className={styles.topBar} ref={slotRef} />;
   const actions = action ? (Array.isArray(action) ? action : [action]) : [];
   return (
     <header className={styles.topBar}>

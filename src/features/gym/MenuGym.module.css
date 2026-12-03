@@ -1,0 +1,81 @@
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.menu {
+  position: fixed;
+  width: 250px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(249, 249, 249, 0.86);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22);
+  transform-origin: top left;
+  animation: abrir 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes abrir {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 16px;
+  font-size: 17px;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.opcion + .opcion {
+  border-top: 0.5px solid rgba(60, 60, 67, 0.29);
+}
+
+.opcion:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.peligro {
+  color: var(--color-danger);
+}
+
+.opcion:disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+}
+
+.icono {
+  display: flex;
+  justify-content: center;
+  width: 22px;
+}
+
+/* Los viewBox del menú son cuadrados y comunes: cada símbolo conserva su tamaño relativo. */
+.icono svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .menu {
+    background: rgba(40, 40, 42, 0.86);
+  }
+
+  .opcion + .opcion {
+    border-top-color: rgba(84, 84, 88, 0.65);
+  }
+
+  .opcion:active:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}

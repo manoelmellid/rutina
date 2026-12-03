@@ -1,0 +1,123 @@
+.tarjeta {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+
+.plegables {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.plegables button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.flecha {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.plegables button[aria-expanded='true'] .flecha {
+  transform: rotate(90deg);
+}
+
+.apartado {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.registro {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ultima {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 18px 1fr 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.columna {
+  font-size: 12px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.numero {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* 16px mínimo: por debajo, iOS hace zoom al enfocar el campo. */
+.campo,
+.nota {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 0;
+  border-radius: 8px;
+}
+
+.campo {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo::placeholder {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.nota {
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.igual {
+  height: 36px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-bg);
+  border-radius: 8px;
+}
+
+.igual:disabled {
+  opacity: 0.35;
+}
+
+.extras {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.extras button {
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
