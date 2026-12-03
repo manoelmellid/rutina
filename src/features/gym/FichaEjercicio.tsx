@@ -19,7 +19,7 @@ export function FichaEjercicio({ partes }: { partes: string[] }) {
     () =>
       partes.map((p) => ({
         descanso: DESCANSO_RE.test(p),
-        html: renderMarkdownEnLinea(p.replace(DESCANSO_RE, '$1')),
+        contenido: { __html: renderMarkdownEnLinea(p.replace(DESCANSO_RE, '$1')) },
       })),
     [partes],
   );
@@ -58,7 +58,7 @@ export function FichaEjercicio({ partes }: { partes: string[] }) {
                 <IconTemporizador />
               </span>
             )}
-            <span dangerouslySetInnerHTML={{ __html: t.html }} />
+            <span dangerouslySetInnerHTML={t.contenido} />
           </span>
         </Fragment>
       ))}
