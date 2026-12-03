@@ -12,8 +12,12 @@
 
 export interface EjercicioSesion {
   nombre: string;
-  /** Markdown visible siempre: título, GIF y línea de series/peso/descanso. */
+  /** Markdown visible siempre, encima de la ficha: título y GIF. */
   cabecera: string;
+  /** Trozos de la línea de series/peso/descanso, en markdown (vacío = no hay línea reconocible). */
+  ficha: string[];
+  /** Markdown visible siempre, debajo de la ficha. */
+  pie: string;
   ejecucion: string;
   notas: string;
   /** null = el bloque no dice cuántas series: no es un ejercicio que se registre. */
@@ -61,6 +65,19 @@ function leerFicha(cabecera: string): Pick<EjercicioSesion, 'series' | 'peso' | 
   return { series: null, peso: '', unidad: 'reps' };
 }
 
+/** Aparta la línea `**3 x 8-10** · **39 kg** · …` para que la pantalla la pinte en una sola fila. */
+function separarFicha(cabecera: string): Pick<EjercicioSesion, 'cabecera' | 'ficha' | 'pie'> {
+  const lineas = cabecera.split('\n');
+  const i = lineas.findIndex((l) => l.includes('·') && /\*\*\s*\d+\s*x(\s|\*)/i.test(l) && !/^\s*([-*+]\s|#)/.test(l));
+  if (i < 0) return { cabecera, ficha: [], pie: '' };
+  const ficha = lineas[i]
+    .replace(/&(emsp|ensp|nbsp);/g, ' ')
+    .split('·')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  return { cabecera: recortar(lineas.slice(0, i)), ficha, pie: lineas.slice(i + 1).join('\n').trim() };
+}
+
 function leerEjercicio(titulo: string, lineas: string[]): EjercicioSesion {
   const partes: Record<'cabecera' | 'ejecucion' | 'notas', string[]> = { cabecera: [], ejecucion: [], notas: [] };
   let actual: keyof typeof partes = 'cabecera';
@@ -75,7 +92,7 @@ function leerEjercicio(titulo: string, lineas: string[]): EjercicioSesion {
   const cabecera = recortar(partes.cabecera);
   return {
     nombre: titulo.replace(PREFIJO_RE, '').trim(),
-    cabecera,
+    ...separarFicha(cabecera),
     ejecucion: recortar(partes.ejecucion),
     notas: recortar(partes.notas),
     ...leerFicha(cabecera),

@@ -38,3 +38,8 @@ export function renderMarkdown(md: string): string {
   const html = marked.parse(md, { gfm: true, breaks: false, async: false });
   return DOMPurify.sanitize(html);
 }
+
+/** Como `renderMarkdown`, para un fragmento de una línea (sin `<p>` alrededor). */
+export function renderMarkdownEnLinea(md: string): string {
+  return DOMPurify.sanitize(marked.parseInline(md, { gfm: true, async: false }));
+}

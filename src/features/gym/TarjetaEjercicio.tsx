@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { MarkdownView } from '../../components/MarkdownView';
+import { IconXmark } from '../../components/icons';
 import type { EjercicioBorrador } from '../../lib/db';
 import type { EjercicioSesion } from '../../lib/gymEjercicios';
+import { FichaEjercicio } from './FichaEjercicio';
 import styles from './TarjetaEjercicio.module.css';
 
 interface TarjetaEjercicioProps {
@@ -21,6 +23,10 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
   const [notaAbierta, setNotaAbierta] = useState(false);
   const registrable = ejercicio.series !== null;
   const unidad = ejercicio.unidad === 's' ? 'seg' : 'reps';
+  // Solo las series añadidas por encima de las que marca la rutina se pueden quitar.
+  const planeadas = ejercicio.series ?? 0;
+  const hayExtras = estado.filas.length > planeadas;
+  const claseFila = hayExtras ? `${styles.fila} ${styles.conExtra}` : styles.fila;
 
   function cambiarFila(i: number, cambio: Partial<EjercicioBorrador['filas'][number]>) {
     const filas = estado.filas.map((f, j) => (j === i ? { ...f, ...cambio } : f));
@@ -31,6 +37,8 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
   return (
     <section className={styles.tarjeta}>
       <MarkdownView source={ejercicio.cabecera} plano />
+      {ejercicio.ficha.length > 0 && <FichaEjercicio partes={ejercicio.ficha} />}
+      {ejercicio.pie && <MarkdownView source={ejercicio.pie} plano />}
 
       {(ejercicio.ejecucion || ejercicio.notas) && (
         <div className={styles.plegables}>
@@ -60,16 +68,17 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
       {registrable && (
         <div className={styles.registro}>
           {ultima && <p className={styles.ultima}>{ultima}</p>}
-          <div className={styles.fila} aria-hidden="true">
+          <div className={claseFila} aria-hidden="true">
             <span />
             <span className={styles.columna}>kg</span>
             <span className={styles.columna}>{unidad}</span>
             <span />
+            {hayExtras && <span />}
           </div>
           {estado.filas.map((fila, i) => {
             const arriba = estado.filas[i - 1];
             return (
-              <div key={i} className={styles.fila}>
+              <div key={i} className={claseFila}>
                 <span className={styles.numero}>{i + 1}</span>
                 <input
                   className={styles.campo}
@@ -101,6 +110,19 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
                 ) : (
                   <span />
                 )}
+                {hayExtras &&
+                  (i >= planeadas ? (
+                    <button
+                      type="button"
+                      className={styles.quitar}
+                      aria-label={`Quitar serie ${i + 1}`}
+                      onClick={() => onCambio({ ...estado, filas: estado.filas.filter((_, j) => j !== i) })}
+                    >
+                      <IconXmark />
+                    </button>
+                  ) : (
+                    <span />
+                  ))}
               </div>
             );
           })}

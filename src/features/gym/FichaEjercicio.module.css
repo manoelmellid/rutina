@@ -1,0 +1,31 @@
+.ficha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  margin: 10px 0 2px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.punto {
+  color: var(--color-text-secondary);
+}
+
+.icono {
+  display: inline-block;
+  margin-right: 0.25em;
+  vertical-align: -0.12em;
+}
+
+.icono svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.ficha.partida {
+  flex-wrap: wrap;
+  white-space: normal;
+}
