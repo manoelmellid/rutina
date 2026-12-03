@@ -57,6 +57,23 @@
   margin-bottom: 6px;
 }
 
+.fila.conExtra {
+  grid-template-columns: 18px 1fr 1fr 36px 28px;
+}
+
+.quitar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  color: var(--color-danger);
+}
+
+.quitar svg {
+  width: 14px;
+  height: 14px;
+}
+
 .columna {
   font-size: 12px;
   text-align: center;

@@ -36,11 +36,13 @@
   margin: 16px 0 0;
 }
 
+/* El relleno deja la fila a la misma altura que el título de las demás pantallas; más arriba,
+   iOS la difumina por quedar pegada a la barra de estado. */
 .barra {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: 70px;
 }
 
 .puntos {
@@ -78,7 +80,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 6px 0 4px;
+  margin-top: -6px;
+  padding: 0 0 4px;
 }
 
 .chip {
