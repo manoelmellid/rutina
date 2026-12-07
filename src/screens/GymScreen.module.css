@@ -36,13 +36,12 @@
   margin: 16px 0 0;
 }
 
-/* El relleno deja la fila a la misma altura que el título de las demás pantallas; más arriba,
-   iOS la difumina por quedar pegada a la barra de estado. */
+/* Mismo alto que la fila del título de las demás pantallas. */
 .barra {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 70px;
+  min-height: calc(44px + var(--bajo-barra) * 26);
 }
 
 .puntos {
@@ -80,8 +79,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: -6px;
-  padding: 0 0 4px;
+  margin-top: calc(var(--bajo-barra) * -6);
+  padding: calc(2px - var(--bajo-barra) * 2) 0 calc(8px - var(--bajo-barra) * 4);
 }
 
 .chip {

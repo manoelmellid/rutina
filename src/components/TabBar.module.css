@@ -4,7 +4,9 @@
   right: 0;
   bottom: 0;
   display: flex;
-  padding-bottom: var(--tab-pad-bottom, 6px);
+  /* 6px en iconos antiguos (la app ya acaba por encima del indicador de inicio); con la barra
+     normal llega abajo del todo y hay que separar las pestañas del indicador. */
+  padding-bottom: max(6px, calc(var(--safe-bottom) - 12px - var(--bajo-barra) * 100));
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   background: rgba(242, 242, 247, 0.78);

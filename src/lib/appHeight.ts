@@ -1,5 +1,3 @@
-import { aplicarPrueba } from './pruebaPantalla';
-
 /**
  * Track the real visible viewport height in a CSS var, so .page can size
  * itself from it instead of vh/dvh (unreliable across iOS versions/modes).
@@ -30,7 +28,7 @@ export function initAppHeight(): void {
     const vv = window.visualViewport;
     const height = vv?.height ?? window.innerHeight;
     const width = vv?.width ?? window.innerWidth;
-    document.documentElement.style.setProperty('--app-height', `${aplicarPrueba(height)}px`);
+    document.documentElement.style.setProperty('--app-height', `${height}px`);
     document.documentElement.style.setProperty('--app-width', `${width}px`);
     document.documentElement.style.setProperty('--app-offset-top', `${vv?.offsetTop ?? 0}px`);
   };

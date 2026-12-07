@@ -13,12 +13,11 @@
   /* El dispositivo sigue físicamente en vertical (orientation: portrait en el manifest) — solo
      el CONTENIDO se rota 90°. env(safe-area-inset-*) sigue midiendo respecto a la orientación
      física real, así que tras la rotación: físico-arriba → borde izquierdo de esta caja,
-     físico-derecha → borde superior, físico-izquierda → borde inferior. El borde derecho
-     (físico-abajo) NO se compensa aquí a propósito: --app-height (visualViewport.height) ya
-     excluye esa zona reservada — sumar env(safe-area-inset-bottom) también duplicaría el margen
-     (mismo error que ya se dio una vez con el tab bar, ver CLAUDE.md). */
-  /* Los 24px de más sacan el volver y el lunes de la franja que iOS 27 difumina. */
-  padding-left: calc(var(--safe-top) + 24px);
+     físico-derecha → borde superior, físico-izquierda → borde inferior. */
+  /* Iconos antiguos: 24px más para sacar el volver y el lunes de la franja que iOS 27 difumina. */
+  padding-left: calc(var(--safe-top) + var(--bajo-barra) * 24);
+  /* Con la barra normal la app llega abajo del todo: hueco para el indicador de inicio. */
+  padding-right: max(0px, calc(var(--safe-bottom) - 12px - var(--bajo-barra) * 100));
   padding-top: var(--safe-right);
   padding-bottom: var(--safe-left);
 }
