@@ -21,14 +21,14 @@ function tecladoAbierto(): boolean {
 
 /**
  * Al abrirse el teclado, Safari desplaza la pantalla para enseñar el campo y se ve como un tirón.
- * No lo hace si en ese instante cree que el campo está fuera, así que se aparta un fotograma.
- * Con el teclado ya abierto no hace falta, y apartarlo mandaría el scroll arriba del todo.
+ * No lo hace con un campo invisible en el instante de enfocarlo, así que se oculta un fotograma.
+ * No sustituir por moverlo fuera de la pantalla: a veces Safari lo seguía y subía el scroll.
  */
 function frenarSaltoDeSafari(campo: HTMLElement): void {
   if (tecladoAbierto()) return;
-  campo.style.transform = 'translateY(-2000px)';
+  campo.style.opacity = '0';
   requestAnimationFrame(() => {
-    campo.style.transform = '';
+    campo.style.opacity = '';
   });
 }
 
