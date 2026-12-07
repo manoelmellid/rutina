@@ -1,3 +1,4 @@
+import { IconAvanzar } from '../components/icons';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { IngredienteDetail } from '../features/compra/IngredienteDetail';
@@ -164,7 +165,7 @@ export function IngredientesScreen() {
             onClick={() => abrirIngrediente(i.id)}
           >
             <span>{i.nombre}</span>
-            <span className={sharedStyles.rowSecondary}>›</span>
+            <IconAvanzar className={sharedStyles.chevron} />
           </button>
         ))}
       </div>

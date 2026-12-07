@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useOutletContext } from 'react-router-dom';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { MarkdownView } from '../components/MarkdownView';
-import { IconCompartir, IconDocumentoNuevo, IconPapelera, IconPuntos, IconXmark } from '../components/icons';
+import { IconCompartir, IconDocumentoNuevo, IconPapelera, IconPuntos, IconXmark, IconAvanzar } from '../components/icons';
 import { MenuGym } from '../features/gym/MenuGym';
 import { RegistroSesion } from '../features/gym/RegistroSesion';
 import type { LayoutContext } from '../lib/layoutContext';
@@ -224,7 +224,10 @@ export function GymScreen() {
 
       {hayDias && sesiones.generales && (
         <details className={styles.generales}>
-          <summary>Información general</summary>
+          <summary>
+            <IconAvanzar className={styles.flecha} />
+            Información general
+          </summary>
           <MarkdownView source={sesiones.generales} />
         </details>
       )}

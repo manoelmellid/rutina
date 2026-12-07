@@ -46,6 +46,12 @@
   color: var(--color-text-secondary);
 }
 
+.chevron {
+  flex-shrink: 0;
+  height: 13px;
+  color: var(--color-text-secondary);
+}
+
 .rowDanger {
   color: var(--color-danger);
 }

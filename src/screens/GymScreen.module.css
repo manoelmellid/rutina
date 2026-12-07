@@ -109,6 +109,21 @@
   color: var(--color-accent);
   padding: 8px 4px;
   cursor: pointer;
+  list-style: none;
+}
+
+.generales > summary::-webkit-details-marker {
+  display: none;
+}
+
+.flecha {
+  height: 12px;
+  margin-right: 8px;
+  transition: transform 0.15s;
+}
+
+.generales[open] > summary .flecha {
+  transform: rotate(90deg);
 }
 
 .atribucion {

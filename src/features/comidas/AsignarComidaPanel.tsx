@@ -1,3 +1,4 @@
+import { IconAvanzar } from '../../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import styles from './AsignarComidaPanel.module.css';
@@ -132,11 +133,11 @@ export function AsignarComidaPanel({
       <div className={styles.group}>
         <button type="button" className={styles.row} onClick={() => setMode('tupper')}>
           <span>Tupper</span>
-          <span className={styles.rowSecondary}>›</span>
+          <IconAvanzar className={styles.chevron} />
         </button>
         <button type="button" className={styles.row} onClick={() => setMode('fuera')}>
           <span>Fuera</span>
-          <span className={styles.rowSecondary}>›</span>
+          <IconAvanzar className={styles.chevron} />
         </button>
       </div>
 

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { PlatoDetail } from '../features/comidas/PlatoDetail';
 import sharedStyles from '../features/comidas/AsignarComidaPanel.module.css';
-import { IconPlus } from '../components/icons';
+import { IconPlus, IconAvanzar } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
 import { resincronizarRecetaHoy } from '../lib/consumo';
@@ -218,7 +218,7 @@ export function PlatosScreen() {
         {filtered.map((p) => (
           <button key={p.id} type="button" className={sharedStyles.row} onClick={() => abrirPlato(p.id)}>
             <span>{p.nombre}</span>
-            <span className={sharedStyles.rowSecondary}>›</span>
+            <IconAvanzar className={sharedStyles.chevron} />
           </button>
         ))}
       </div>

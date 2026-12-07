@@ -4,7 +4,7 @@ import sharedStyles from '../features/comidas/AsignarComidaPanel.module.css';
 import styles from './DespensaScreen.module.css';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
-import { IconPlus } from '../components/icons';
+import { IconPlus, IconAvanzar } from '../components/icons';
 import { formatCantidad, parseCantidad, UNIDAD_LABEL } from '../lib/units';
 import {
   agruparDespensa,
@@ -180,7 +180,7 @@ export function DespensaScreen() {
                   </span>
                   <span className={sharedStyles.rowSecondary}>{resumenLotes(grupo, ing)}</span>
                 </span>
-                <span className={sharedStyles.rowSecondary}>›</span>
+                <IconAvanzar className={sharedStyles.chevron} />
               </button>
             );
           })}

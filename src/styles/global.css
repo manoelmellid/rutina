@@ -65,3 +65,33 @@ a {
 html[data-lleno] {
   --tab-pad-bottom: max(6px, calc(env(safe-area-inset-bottom) - 12px));
 }
+
+/* Colores de la prueba: cada capa de un color para ver cuál llega hasta abajo. */
+html[data-colores] {
+  background: #ff00ff;
+}
+
+html[data-colores] body {
+  background: #ffd60a;
+}
+
+html[data-colores] header {
+  background: #ff9500;
+}
+
+html[data-colores] .app-content-scroll {
+  background: #34c759;
+}
+
+html[data-colores] nav {
+  background: #0a3dff;
+}
+
+html[data-colores] nav a {
+  background: #5ee7ff;
+}
+
+/* Sobre el verde, las cifras y la leyenda en gris no se leen. */
+html[data-colores] .app-content-scroll p {
+  color: #000;
+}

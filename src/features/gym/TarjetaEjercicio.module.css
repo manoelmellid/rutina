@@ -24,6 +24,8 @@
 
 .flecha {
   display: inline-block;
+  height: 11px;
+  margin-right: 2px;
   transition: transform 0.15s;
 }
 

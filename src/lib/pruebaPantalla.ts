@@ -22,10 +22,22 @@ export function guardarModoPrueba(modo: ModoPrueba): void {
   window.dispatchEvent(new Event('resize'));
 }
 
+const CLAVE_COLORES = 'rutina.pruebaColores';
+
+export function leerColores(): boolean {
+  return localStorage.getItem(CLAVE_COLORES) === 'si';
+}
+
+export function guardarColores(colores: boolean): void {
+  localStorage.setItem(CLAVE_COLORES, colores ? 'si' : 'no');
+  window.dispatchEvent(new Event('resize'));
+}
+
 /** Alto que debe ocupar la app según el modo, y las marcas que usa el CSS de la prueba. */
 export function aplicarPrueba(altoVisible: number): number {
   const modo = leerModoPrueba();
   const raiz = document.documentElement;
+  raiz.toggleAttribute('data-colores', leerColores());
   if (modo === 'no') {
     delete raiz.dataset.prueba;
     delete raiz.dataset.lleno;

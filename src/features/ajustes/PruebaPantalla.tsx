@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { guardarModoPrueba, leerModoPrueba, type ModoPrueba } from '../../lib/pruebaPantalla';
+import { guardarColores, guardarModoPrueba, leerColores, leerModoPrueba, type ModoPrueba } from '../../lib/pruebaPantalla';
 import styles from '../../screens/AjustesScreen.module.css';
 
 const MODOS: { value: ModoPrueba; label: string }[] = [
@@ -19,6 +19,7 @@ function medirCss(alto: string): number {
 }
 
 function medidas(): string {
+  const barra = document.querySelector('nav')?.getBoundingClientRect();
   return [
     `instalada ${window.matchMedia('(display-mode: standalone)').matches ? 'sí' : 'no'}`,
     `pantalla ${window.screen.height}`,
@@ -29,6 +30,7 @@ function medidas(): string {
     `arriba ${medirCss('env(safe-area-inset-top)')}`,
     `abajo ${medirCss('env(safe-area-inset-bottom)')}`,
     `app ${document.documentElement.style.getPropertyValue('--app-height')}`,
+    `pestañas acaban ${barra ? Math.round(barra.bottom) : '-'}`,
   ].join(' · ');
 }
 
@@ -37,6 +39,14 @@ export function PruebaPantalla() {
   const [abierta, setAbierta] = useState(false);
   const [modo, setModo] = useState(leerModoPrueba);
   const [texto, setTexto] = useState('');
+  const [colores, setColores] = useState(leerColores);
+
+  // iOS puede volver a medir un instante después del toque: las cifras se releen solas.
+  useEffect(() => {
+    if (!abierta) return;
+    const reloj = window.setInterval(() => setTexto(medidas()), 500);
+    return () => window.clearInterval(reloj);
+  }, [abierta]);
 
   function cambiar(nuevo: ModoPrueba) {
     guardarModoPrueba(nuevo);
@@ -63,6 +73,25 @@ export function PruebaPantalla() {
           <div className={styles.stackedRow}>
             <SegmentedControl<ModoPrueba> options={MODOS} value={modo} onChange={cambiar} />
           </div>
+          <div className={styles.stackedRow}>
+            <SegmentedControl<'si' | 'no'>
+              options={[
+                { value: 'no', label: 'Sin colores' },
+                { value: 'si', label: 'Con colores' },
+              ]}
+              value={colores ? 'si' : 'no'}
+              onChange={(valor) => {
+                guardarColores(valor === 'si');
+                setColores(valor === 'si');
+              }}
+            />
+          </div>
+          {colores && (
+            <p className={styles.hint}>
+              Naranja: cabecera. Verde: contenido. Azul: barra de pestañas. Celeste: pestañas.
+              Amarillo o rosa: fondo que la app no cubre.
+            </p>
+          )}
           <p className={styles.hint}>
             Elige una, cierra la app del todo, vuelve a abrirla y entra aquí a mirar las medidas.
           </p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MarkdownView } from '../../components/MarkdownView';
-import { IconXmark } from '../../components/icons';
+import { IconAvanzar, IconXmark } from '../../components/icons';
 import type { EjercicioBorrador } from '../../lib/db';
 import type { EjercicioSesion } from '../../lib/gymEjercicios';
 import { FichaEjercicio } from './FichaEjercicio';
@@ -44,12 +44,12 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
         <div className={styles.plegables}>
           {ejercicio.ejecucion && (
             <button type="button" aria-expanded={verEjecucion} onClick={() => setVerEjecucion((v) => !v)}>
-              <span className={styles.flecha}>▸</span> Ejecución
+              <IconAvanzar className={styles.flecha} /> Ejecución
             </button>
           )}
           {ejercicio.notas && (
             <button type="button" aria-expanded={verNotas} onClick={() => setVerNotas((v) => !v)}>
-              <span className={styles.flecha}>▸</span> Notas
+              <IconAvanzar className={styles.flecha} /> Notas
             </button>
           )}
         </div>
