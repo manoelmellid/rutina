@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MarkdownView } from '../../components/MarkdownView';
 import {
   deleteBorrador,
@@ -8,7 +8,7 @@ import {
   type EjercicioBorrador,
   type Entreno,
 } from '../../lib/db';
-import { centrarCampo } from '../../lib/centrarCampo';
+import { camposCentrados } from '../../lib/centrarCampo';
 import { dividirEjercicios, type EjercicioSesion } from '../../lib/gymEjercicios';
 import {
   construirEjercicios,
@@ -113,12 +113,8 @@ export function RegistroSesion({
 
   const registrable = sesion.ejercicios.some((e) => e.series !== null);
 
-  function alEnfocar(e: FocusEvent) {
-    if (e.target instanceof HTMLInputElement) centrarCampo(e.target);
-  }
-
   return (
-    <div onFocus={alEnfocar}>
+    <div {...camposCentrados}>
       {borrador && borrador.fecha !== hoy && (
         <div className={styles.aviso}>
           <span>Borrador sin guardar del {fechaCorta(borrador.fecha)}</span>
