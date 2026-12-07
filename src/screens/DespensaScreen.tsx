@@ -16,6 +16,7 @@ import {
   resumenLotes,
 } from '../lib/despensa';
 import { slotsObjetivo } from '../lib/generador';
+import { toISODate } from '../lib/week';
 import {
   addToDespensa,
   deleteDespensaEntry,
@@ -51,13 +52,11 @@ export function DespensaScreen() {
       getAllPlatos(),
       getPreferencias(),
     ]);
-    // "En el plan" usa el MISMO rango que el generador (Ajustes → Generador), para que ambos
-    // vayan sincronizados — y de paso, como slotsObjetivo siempre empieza en hoy, ya excluye los
-    // días pasados de la semana en curso sin necesidad de filtrar aparte.
-    const slots = slotsObjetivo(prefs, new Date());
-    const fechas = [...new Set(slots.map((s) => s.fecha))].sort();
-    const c =
-      fechas.length > 0 ? await getComidasEnRango(fechas[0], fechas[fechas.length - 1]) : [];
+    // "En el plan" va de hoy al final del tramo del generador (Ajustes → Generador). Desde hoy y
+    // no desde el inicio del tramo: lo planificado antes de que empiece también cuenta.
+    const hoy = new Date();
+    const slots = slotsObjetivo(prefs, hoy);
+    const c = await getComidasEnRango(toISODate(hoy), slots[slots.length - 1].fecha);
     setEntries(e);
     setIngredientes(i);
     setPlatos(p);

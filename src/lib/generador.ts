@@ -1,5 +1,5 @@
 import { comidaId, type Comida, type Plato, type Preferencias, type TipoComida } from './db';
-import { addDays, formatRangeLabel, parseISODate, toISODate } from './week';
+import { addDays, formatFullDayLabel, parseISODate, startOfWeek, toISODate } from './week';
 
 const TIPOS: TipoComida[] = ['comida', 'cena'];
 
@@ -13,6 +13,7 @@ export interface PropuestaSlot {
   tipo: TipoComida;
   platoId: string | null; // null = no había ningún plato candidato
   perecederoUrgente: boolean; // el plato elegido usa un ingrediente que caduca pronto (Fase 6)
+  quitado?: boolean; // el usuario lo dejó vacío en la propuesta
 }
 
 export interface ResultadoGeneracion {
@@ -32,24 +33,30 @@ export interface GeneradorInput {
 }
 
 /**
- * Decide qué (fecha, tipo) entran en el sorteo según `Preferencias.alcanceGenerador`.
- * `semanaEnVista`: desde hoy hasta la PRÓXIMA fecha (incluido hoy) cuyo `getDay() ===
- * alcanceDiaFin` — puramente relativo a hoy, nunca a qué semana esté en vista en Comidas. Si ese
- * día de la semana ya pasó esta semana, salta a la semana siguiente (máx. 6 días por delante) en
- * vez de dar un rango vacío. `diasAdelante`: `alcanceDiasAdelante` días a partir de hoy.
+ * Huecos del tramo de Ajustes: del día `alcanceDiaInicio` hasta la `alcanceTipoFin` del día
+ * `alcanceDiaFin` (si el fin cae antes que el inicio en la semana, el tramo cruza a la siguiente).
+ * Con `lunesVista` (lunes de una semana futura en pantalla) se usa el tramo de esa semana; sin él,
+ * el tramo en curso o, si ya pasó, el siguiente. Nunca incluye días anteriores a hoy.
  */
-export function slotsObjetivo(prefs: Preferencias, hoy: Date): SlotObjetivo[] {
-  let fechas: string[];
+export function slotsObjetivo(prefs: Preferencias, hoy: Date, lunesVista?: Date): SlotObjetivo[] {
+  const inicioEnSemana = (prefs.alcanceDiaInicio + 6) % 7; // 0 = lunes
+  const dias = (prefs.alcanceDiaFin - prefs.alcanceDiaInicio + 7) % 7;
+  const hoyISO = toISODate(hoy);
 
-  if (prefs.alcanceGenerador === 'diasAdelante') {
-    fechas = Array.from({ length: prefs.alcanceDiasAdelante }, (_, i) => toISODate(addDays(hoy, i)));
+  let inicio: Date;
+  if (lunesVista) {
+    inicio = addDays(lunesVista, inicioEnSemana);
   } else {
-    let dias = 0;
-    while (addDays(hoy, dias).getDay() !== prefs.alcanceDiaFin && dias < 6) dias++;
-    fechas = Array.from({ length: dias + 1 }, (_, i) => toISODate(addDays(hoy, i)));
+    // Se empieza una semana atrás por los tramos que cruzan de semana.
+    inicio = addDays(startOfWeek(hoy), inicioEnSemana - 7);
+    while (toISODate(addDays(inicio, dias)) < hoyISO) inicio = addDays(inicio, 7);
   }
+  const ultimo = toISODate(addDays(inicio, dias));
 
-  return fechas.flatMap((fecha) => TIPOS.map((tipo) => ({ fecha, tipo })));
+  return Array.from({ length: dias + 1 }, (_, i) => toISODate(addDays(inicio, i)))
+    .filter((fecha) => fecha >= hoyISO)
+    .flatMap((fecha) => TIPOS.map((tipo) => ({ fecha, tipo })))
+    .filter((s) => !(s.fecha === ultimo && s.tipo === 'cena' && prefs.alcanceTipoFin === 'comida'));
 }
 
 /** Slots de `slots` que todavía no tienen una `Comida` asignada (ni por el usuario ni por una generación previa). */
@@ -58,14 +65,18 @@ export function huecosVacios(slots: SlotObjetivo[], comidas: Comida[]): SlotObje
   return slots.filter((s) => !comidaByKey.has(comidaId(s.fecha, s.tipo)));
 }
 
-/** Frase para el diálogo de confirmación, p. ej. "del 8 sept – 10 sept" / "de los próximos 3 días (…)". */
-export function describirAlcance(prefs: Preferencias, slots: SlotObjetivo[]): string {
-  const fechas = [...new Set(slots.map((s) => s.fecha))].sort();
-  if (fechas.length === 0) return '';
-  const rango = formatRangeLabel(parseISODate(fechas[0]), parseISODate(fechas[fechas.length - 1]));
-  return prefs.alcanceGenerador === 'diasAdelante'
-    ? `de los próximos ${prefs.alcanceDiasAdelante} días (${rango})`
-    : `del ${rango}`;
+/** Para el diálogo de confirmación: "del lunes 7 dic al viernes 11 dic, hasta la comida". */
+export function describirAlcance(slots: SlotObjetivo[]): string {
+  if (slots.length === 0) return '';
+  const primero = slots[0];
+  const ultimo = slots[slots.length - 1];
+  const dia = (fecha: string) => formatFullDayLabel(parseISODate(fecha)).toLowerCase();
+  const soloComida = ultimo.tipo === 'comida';
+  if (primero.fecha === ultimo.fecha) {
+    return soloComida ? `la comida del ${dia(ultimo.fecha)}` : `el ${dia(ultimo.fecha)}`;
+  }
+  const rango = `del ${dia(primero.fecha)} al ${dia(ultimo.fecha)}`;
+  return soloComida ? `${rango}, hasta la comida` : rango;
 }
 
 /**
@@ -214,5 +225,10 @@ export function rehacerSlot(
 
   const { elegir, usaPerecederoUrgente } = crearElegidor(input, usadosEstaTanda);
   const platoId = elegir(slot.tipo);
-  return { ...slot, platoId, perecederoUrgente: platoId !== null && usaPerecederoUrgente(platoId) };
+  return {
+    ...slot,
+    platoId,
+    quitado: false,
+    perecederoUrgente: platoId !== null && usaPerecederoUrgente(platoId),
+  };
 }

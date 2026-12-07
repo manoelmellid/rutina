@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import styles from './ComidasScreen.module.css';
 import { WeekNav } from '../features/comidas/WeekNav';
@@ -70,9 +70,7 @@ export function ComidasScreen() {
   const [ingredientes, setIngredientes] = useState<Ingrediente[]>([]);
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<SlotSelection | null>(null);
-  const [generateStep, setGenerateStep] = useState<'idle' | 'past' | 'vacio' | 'completo' | 'confirm'>(
-    'idle',
-  );
+  const [generateStep, setGenerateStep] = useState<'idle' | 'past' | 'completo' | 'confirm'>('idle');
   const [propuesta, setPropuesta] = useState<ResultadoGeneracion | null>(null);
   const [generadorInput, setGeneradorInput] = useState<GeneradorInput | null>(null);
   const [readyToReveal, setReadyToReveal] = useState(false);
@@ -104,6 +102,11 @@ export function ComidasScreen() {
   }, []);
 
   const days = useMemo(() => getWeekDays(weekOffset), [weekOffset]);
+  /** Huecos del tramo de Ajustes para la semana en pantalla. */
+  const slotsDelTramo = useCallback(
+    (p: Preferencias) => slotsObjetivo(p, new Date(), weekOffset > 0 ? days[0] : undefined),
+    [weekOffset, days],
+  );
   const platoById = useMemo(() => new Map(platos.map((p) => [p.id, p])), [platos]);
   const ingredienteById = useMemo(() => new Map(ingredientes.map((i) => [i.id, i])), [ingredientes]);
 
@@ -123,10 +126,7 @@ export function ComidasScreen() {
             return;
           }
           if (!prefs) return;
-          const slots = slotsObjetivo(prefs, new Date());
-          if (slots.length === 0) {
-            setGenerateStep('vacio');
-          } else if (huecosVacios(slots, comidas).length === 0) {
+          if (huecosVacios(slotsDelTramo(prefs), comidas).length === 0) {
             setGenerateStep('completo');
           } else {
             setGenerateStep('confirm');
@@ -158,7 +158,7 @@ export function ComidasScreen() {
         : []),
     ]);
     return () => setTopRightAction(null);
-  }, [setTopRightAction, navigate, selection, propuesta, weekOffset, prefs, comidas, modoCompleto]);
+  }, [setTopRightAction, navigate, selection, propuesta, weekOffset, prefs, comidas, modoCompleto, slotsDelTramo]);
 
   // Coloca la vista en `targetFecha` (hoy por defecto, o el día que se tocó desde Mes) cuando esa
   // fecha cae en la semana visible; si no (p. ej. navegando con ‹/› a otra semana), vuelve al
@@ -300,7 +300,7 @@ export function ComidasScreen() {
 
   function handleGenerar() {
     if (!prefs) return;
-    const slots = slotsObjetivo(prefs, new Date());
+    const slots = slotsDelTramo(prefs);
     const fechas = [...new Set(slots.map((s) => s.fecha))].sort();
     if (fechas.length === 0) return;
     const rango = { desde: fechas[0], hasta: fechas[fechas.length - 1] };
@@ -322,14 +322,36 @@ export function ComidasScreen() {
     };
     setGenerateStep('idle');
     setGeneradorInput(input);
-    setPropuesta(planificar(input));
+    // "Volver a tirar" no repone lo que se quitó de la propuesta.
+    const quitados = propuesta?.propuestas.filter((p) => p.quitado) ?? [];
+    const claves = new Set(quitados.map((p) => comidaId(p.fecha, p.tipo)));
+    const nueva = planificar({
+      ...input,
+      slots: slots.filter((s) => !claves.has(comidaId(s.fecha, s.tipo))),
+    });
+    // El tipo se ordena al revés: alfabéticamente 'cena' iría antes que 'comida'.
+    const propuestas = [...nueva.propuestas, ...quitados].sort(
+      (a, b) => a.fecha.localeCompare(b.fecha) || b.tipo.localeCompare(a.tipo),
+    );
+    setPropuesta({ propuestas, sinCandidato: nueva.sinCandidato });
+  }
+
+  function cambiarFila(index: number, fila: ResultadoGeneracion['propuestas'][number]) {
+    if (!propuesta) return;
+    const propuestas = propuesta.propuestas.map((p, i) => (i === index ? fila : p));
+    const sinCandidato = propuestas.filter((p) => p.platoId === null && !p.quitado).length;
+    setPropuesta({ propuestas, sinCandidato });
   }
 
   function handleRerollSlot(index: number) {
     if (!propuesta || !generadorInput) return;
-    const nuevoSlot = rehacerSlot(generadorInput, propuesta.propuestas, index);
-    const propuestas = propuesta.propuestas.map((p, i) => (i === index ? nuevoSlot : p));
-    setPropuesta({ propuestas, sinCandidato: propuestas.filter((p) => p.platoId === null).length });
+    cambiarFila(index, rehacerSlot(generadorInput, propuesta.propuestas, index));
+  }
+
+  function handleQuitarSlot(index: number) {
+    if (!propuesta) return;
+    const fila = propuesta.propuestas[index];
+    cambiarFila(index, { ...fila, platoId: null, perecederoUrgente: false, quitado: true });
   }
 
   async function handleAceptarPropuesta() {
@@ -388,6 +410,7 @@ export function ComidasScreen() {
         getPlatoNombre={getPlatoNombre}
         onReroll={handleGenerar}
         onRerollSlot={handleRerollSlot}
+        onQuitarSlot={handleQuitarSlot}
         onAccept={handleAceptarPropuesta}
         onCancel={closePropuesta}
       />
@@ -429,15 +452,6 @@ export function ComidasScreen() {
           onCancel={() => setGenerateStep('idle')}
         />
       )}
-      {generateStep === 'vacio' && (
-        <ConfirmDialog
-          title="Nada que generar"
-          message="No quedan días en el rango configurado (Ajustes → Generador) a partir de hoy."
-          confirmLabel="Entendido"
-          onConfirm={() => setGenerateStep('idle')}
-          onCancel={() => setGenerateStep('idle')}
-        />
-      )}
       {generateStep === 'completo' && (
         <ConfirmDialog
           title="Ya está todo generado"
@@ -449,7 +463,7 @@ export function ComidasScreen() {
       )}
       {generateStep === 'confirm' && prefs && (
         <ConfirmDialog
-          title={`¿Generar comida y cena ${describirAlcance(prefs, slotsObjetivo(prefs, new Date()))}?`}
+          title={`¿Generar ${describirAlcance(slotsDelTramo(prefs))}?`}
           message="Rellena solo los huecos vacíos, y no toca lo que ya pusiste a mano."
           confirmLabel="Generar"
           cancelLabel="Cancelar"

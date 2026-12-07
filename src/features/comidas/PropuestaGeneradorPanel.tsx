@@ -5,12 +5,14 @@ import styles from './PropuestaGeneradorPanel.module.css';
 import { formatFullDayLabel, parseISODate } from '../../lib/week';
 import type { LayoutContext } from '../../lib/layoutContext';
 import type { ResultadoGeneracion } from '../../lib/generador';
+import { IconXmark } from '../../components/icons';
 
 interface PropuestaGeneradorPanelProps {
   propuesta: ResultadoGeneracion;
   getPlatoNombre: (platoId: string) => string;
   onReroll: () => void;
   onRerollSlot: (index: number) => void;
+  onQuitarSlot: (index: number) => void;
   onAccept: () => void;
   onCancel: () => void;
 }
@@ -20,6 +22,7 @@ export function PropuestaGeneradorPanel({
   getPlatoNombre,
   onReroll,
   onRerollSlot,
+  onQuitarSlot,
   onAccept,
   onCancel,
 }: PropuestaGeneradorPanelProps) {
@@ -47,15 +50,13 @@ export function PropuestaGeneradorPanel({
           return (
             <div key={`${p.fecha}__${p.tipo}`} className={sharedStyles.row}>
               <span className={styles.slotInfo}>
-                <span>{etiquetaSlot}</span>
-                <span className={styles.rowMain}>
-                  <span className={p.platoId ? undefined : styles.sinPlato}>
-                    {p.platoId ? getPlatoNombre(p.platoId) : 'Sin plato'}
-                  </span>
-                  {p.perecederoUrgente && (
-                    <span className={styles.motivoCaducidad}>Usa algo que caduca pronto</span>
-                  )}
+                <span className={styles.slotEtiqueta}>{etiquetaSlot}</span>
+                <span className={p.platoId ? undefined : styles.sinPlato}>
+                  {p.platoId ? getPlatoNombre(p.platoId) : p.quitado ? 'Vacío' : 'Sin plato'}
                 </span>
+                {p.perecederoUrgente && (
+                  <span className={styles.motivoCaducidad}>Usa algo que caduca pronto</span>
+                )}
               </span>
               <button
                 type="button"
@@ -64,6 +65,14 @@ export function PropuestaGeneradorPanel({
                 aria-label={`Volver a tirar: ${etiquetaSlot}`}
               >
                 ↻
+              </button>
+              <button
+                type="button"
+                className={`${styles.quitarButton} ${p.platoId ? '' : styles.oculto}`}
+                onClick={() => onQuitarSlot(index)}
+                aria-label={`Quitar: ${etiquetaSlot}`}
+              >
+                <IconXmark />
               </button>
             </div>
           );

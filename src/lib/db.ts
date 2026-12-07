@@ -19,7 +19,6 @@ export type PlatoTipo = 'comida' | 'cena' | 'ambas';
 /** Base unit a quantity of an ingrediente is stored in. */
 export type Unidad = 'g' | 'ml' | 'ud';
 
-export type AlcanceGenerador = 'semanaEnVista' | 'diasAdelante';
 
 /** "General" characteristic of a plato (Pasta, Carne, Pescado…). Editable from Ajustes. */
 export interface Categoria {
@@ -93,9 +92,9 @@ export interface DespensaEntry {
 export interface Preferencias {
   id: 'main';
   semanasAntiRepeticion: number; // 0 = off
-  alcanceGenerador: AlcanceGenerador;
-  alcanceDiaFin: number; // Date.getDay() convention (0 = domingo)
-  alcanceDiasAdelante: number; // used when alcanceGenerador === 'diasAdelante'
+  alcanceDiaInicio: number; // tramo que rellena el generador; Date.getDay() (0 = domingo)
+  alcanceDiaFin: number;
+  alcanceTipoFin: TipoComida; // última comida del tramo, en `alcanceDiaFin`
   modoCompleto: boolean; // false = solo comidas: sin Compra, Finanzas, Gym ni despensa
 }
 

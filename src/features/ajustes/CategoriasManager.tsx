@@ -9,7 +9,7 @@ import {
   saveCategoria,
   type Categoria,
 } from '../../lib/db';
-import { CATEGORIA_FALLBACK_ID } from '../../lib/migrations';
+import { CATEGORIA_FALLBACK_ID, ordenarCategorias } from '../../lib/migrations';
 
 interface CategoriasManagerProps {
   categorias: Categoria[];
@@ -28,10 +28,7 @@ export function CategoriasManager({ categorias, onChange }: CategoriasManagerPro
   const [renameDraft, setRenameDraft] = useState('');
   const [deleteState, setDeleteState] = useState<DeleteState | null>(null);
 
-  const sorted = useMemo(
-    () => [...categorias].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-    [categorias],
-  );
+  const sorted = useMemo(() => ordenarCategorias(categorias), [categorias]);
 
   async function handleCreate() {
     const n = nombre.trim();

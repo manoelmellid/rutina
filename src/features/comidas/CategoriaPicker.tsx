@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import styles from './CategoriaPicker.module.css';
 import type { Categoria } from '../../lib/db';
+import { ordenarCategorias } from '../../lib/migrations';
 
 interface CategoriaPickerProps {
   categorias: Categoria[];
@@ -9,10 +10,7 @@ interface CategoriaPickerProps {
 }
 
 export function CategoriaPicker({ categorias, selected, onToggle }: CategoriaPickerProps) {
-  const sorted = useMemo(
-    () => [...categorias].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-    [categorias],
-  );
+  const sorted = useMemo(() => ordenarCategorias(categorias), [categorias]);
 
   return (
     <div className={styles.wrap}>

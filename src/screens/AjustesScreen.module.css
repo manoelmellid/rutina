@@ -33,14 +33,10 @@
   border-top: 0.5px solid var(--color-border);
 }
 
-.stackedRow {
-  padding: 10px 16px 12px;
-}
-
-.stackedRow > span {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 17px;
+.fin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .accion {

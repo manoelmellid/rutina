@@ -30,12 +30,20 @@ export const CATEGORIAS_SEED: Categoria[] = [
   { id: CATEGORIA_FALLBACK_ID, nombre: 'Otros' },
 ];
 
+/** Por nombre, con "Otros" siempre al final. */
+export function ordenarCategorias(categorias: Categoria[]): Categoria[] {
+  const alFinal = (c: Categoria) => Number(c.id === CATEGORIA_FALLBACK_ID);
+  return [...categorias].sort(
+    (a, b) => alFinal(a) - alFinal(b) || a.nombre.localeCompare(b.nombre, 'es'),
+  );
+}
+
 export const PREFERENCIAS_DEFAULT: Preferencias = {
   id: 'main',
   semanasAntiRepeticion: 1,
-  alcanceGenerador: 'semanaEnVista',
-  alcanceDiaFin: 0, // Date.getDay() — 0 = domingo
-  alcanceDiasAdelante: 7,
+  alcanceDiaInicio: 1, // lunes
+  alcanceDiaFin: 0, // domingo
+  alcanceTipoFin: 'cena',
   modoCompleto: false,
 };
 

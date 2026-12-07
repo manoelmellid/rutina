@@ -8,9 +8,9 @@ import {
   getAllCategorias,
   getPreferencias,
   setPreferencias,
-  type AlcanceGenerador,
   type Categoria,
   type Preferencias,
+  type TipoComida,
 } from '../lib/db';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useModo } from '../lib/modo';
@@ -22,9 +22,9 @@ import { SegmentedControl } from '../components/SegmentedControl';
 import { Switch } from '../components/Switch';
 import { CategoriasManager } from '../features/ajustes/CategoriasManager';
 
-const ALCANCE_OPTIONS: { value: AlcanceGenerador; label: string }[] = [
-  { value: 'semanaEnVista', label: 'Semana en vista' },
-  { value: 'diasAdelante', label: 'Días adelante' },
+const TIPO_FIN_OPTIONS: { value: TipoComida; label: string }[] = [
+  { value: 'comida', label: 'Comida' },
+  { value: 'cena', label: 'Cena' },
 ];
 
 const DIAS_SEMANA: { value: number; label: string }[] = [
@@ -169,28 +169,26 @@ export function AjustesScreen() {
         <>
           <p className={styles.sectionLabel}>Generador</p>
           <div className={styles.group}>
+            <label className={styles.row}>
+              <span>Desde</span>
+              <select
+                className={styles.select}
+                value={prefs.alcanceDiaInicio}
+                onChange={(e) => updatePrefs({ alcanceDiaInicio: Number(e.target.value) })}
+              >
+                {DIAS_SEMANA.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className={styles.row}>
-              <span>Semanas sin repetir</span>
-              <Stepper
-                value={prefs.semanasAntiRepeticion}
-                onChange={(v) => updatePrefs({ semanasAntiRepeticion: v })}
-                min={0}
-                max={12}
-              />
-            </div>
-            <div className={styles.stackedRow}>
-              <span>Hasta dónde genera</span>
-              <SegmentedControl<AlcanceGenerador>
-                options={ALCANCE_OPTIONS}
-                value={prefs.alcanceGenerador}
-                onChange={(v) => updatePrefs({ alcanceGenerador: v })}
-              />
-            </div>
-            {prefs.alcanceGenerador === 'semanaEnVista' ? (
-              <label className={styles.row}>
-                <span>Hasta el día</span>
+              <span>Hasta</span>
+              <span className={styles.fin}>
                 <select
                   className={styles.select}
+                  aria-label="Último día"
                   value={prefs.alcanceDiaFin}
                   onChange={(e) => updatePrefs({ alcanceDiaFin: Number(e.target.value) })}
                 >
@@ -200,18 +198,22 @@ export function AjustesScreen() {
                     </option>
                   ))}
                 </select>
-              </label>
-            ) : (
-              <div className={styles.row}>
-                <span>Días hacia adelante</span>
-                <Stepper
-                  value={prefs.alcanceDiasAdelante}
-                  onChange={(v) => updatePrefs({ alcanceDiasAdelante: v })}
-                  min={1}
-                  max={28}
+                <SegmentedControl<TipoComida>
+                  options={TIPO_FIN_OPTIONS}
+                  value={prefs.alcanceTipoFin}
+                  onChange={(v) => updatePrefs({ alcanceTipoFin: v })}
                 />
-              </div>
-            )}
+              </span>
+            </div>
+            <div className={styles.row}>
+              <span>Semanas sin repetir</span>
+              <Stepper
+                value={prefs.semanasAntiRepeticion}
+                onChange={(v) => updatePrefs({ semanasAntiRepeticion: v })}
+                min={0}
+                max={12}
+              />
+            </div>
           </div>
           <p className={styles.nota}>Con 0 semanas se puede repetir plato.</p>
         </>
