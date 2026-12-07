@@ -39,11 +39,6 @@ export function PropuestaGeneradorPanel({
 
   return (
     <div>
-      <p className={sharedStyles.dateLabel}>
-        Huecos rellenados al azar. Revisa la propuesta, vuelve a tirar si no convence, o acéptala
-        para guardarla.
-      </p>
-
       <div className={sharedStyles.group}>
         {propuesta.propuestas.map((p, index) => {
           const etiquetaSlot = `${formatFullDayLabel(parseISODate(p.fecha))} · ${p.tipo === 'comida' ? 'Comida' : 'Cena'}`;
