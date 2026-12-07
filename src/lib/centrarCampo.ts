@@ -13,11 +13,19 @@ let altoCompleto = 0;
 let animacion = 0;
 let inicioToque = { x: 0, y: 0 };
 
+function tecladoAbierto(): boolean {
+  const alto = window.visualViewport?.height ?? window.innerHeight;
+  altoCompleto = Math.max(altoCompleto, alto);
+  return altoCompleto - alto > ALTO_MINIMO_TECLADO;
+}
+
 /**
- * Al enfocar un campo, Safari desplaza la pantalla para enseñarlo y eso se ve como un tirón.
+ * Al abrirse el teclado, Safari desplaza la pantalla para enseñar el campo y se ve como un tirón.
  * No lo hace si en ese instante cree que el campo está fuera, así que se aparta un fotograma.
+ * Con el teclado ya abierto no hace falta, y apartarlo mandaría el scroll arriba del todo.
  */
 function frenarSaltoDeSafari(campo: HTMLElement): void {
+  if (tecladoAbierto()) return;
   campo.style.transform = 'translateY(-2000px)';
   requestAnimationFrame(() => {
     campo.style.transform = '';
@@ -60,10 +68,8 @@ function centrarCampo(campo: HTMLElement): void {
   };
   const alRedimensionar = () => programar(ESPERA_AJUSTE);
 
-  const alto = window.visualViewport?.height ?? window.innerHeight;
-  altoCompleto = Math.max(altoCompleto, alto);
   // Con el teclado ya abierto (se pasa de una casilla a otra) no hay nada que esperar.
-  programar(altoCompleto - alto > ALTO_MINIMO_TECLADO ? 0 : ESPERA_SIN_TECLADO);
+  programar(tecladoAbierto() ? 0 : ESPERA_SIN_TECLADO);
 
   window.visualViewport?.addEventListener('resize', alRedimensionar);
   campo.addEventListener(
