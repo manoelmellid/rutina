@@ -17,7 +17,8 @@
      (físico-abajo) NO se compensa aquí a propósito: --app-height (visualViewport.height) ya
      excluye esa zona reservada — sumar env(safe-area-inset-bottom) también duplicaría el margen
      (mismo error que ya se dio una vez con el tab bar, ver CLAUDE.md). */
-  padding-left: var(--safe-top);
+  /* Los 24px de más sacan el volver y el lunes de la franja que iOS 27 difumina. */
+  padding-left: calc(var(--safe-top) + 24px);
   padding-top: var(--safe-right);
   padding-bottom: var(--safe-left);
 }
@@ -31,9 +32,17 @@
 }
 
 .backButton {
-  font-size: 15px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
   color: var(--color-accent);
+}
+
+.backButton svg {
+  height: 18px;
 }
 
 .title {

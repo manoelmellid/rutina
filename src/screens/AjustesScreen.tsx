@@ -14,6 +14,7 @@ import type { LayoutContext } from '../lib/layoutContext';
 import { Stepper } from '../components/Stepper';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { CategoriasManager } from '../features/ajustes/CategoriasManager';
+import { PruebaPantalla } from '../features/ajustes/PruebaPantalla';
 import type { AlcanceGenerador } from '../lib/db';
 
 const ALCANCE_OPTIONS: { value: AlcanceGenerador; label: string }[] = [
@@ -182,6 +183,8 @@ export function AjustesScreen() {
 
       <p className={styles.sectionLabel}>Categorías de plato</p>
       <CategoriasManager categorias={categorias} onChange={refetchCategorias} />
+
+      <PruebaPantalla />
 
       <div className={styles.group}>
         <button

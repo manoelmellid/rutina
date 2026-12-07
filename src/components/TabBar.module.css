@@ -4,7 +4,7 @@
   right: 0;
   bottom: 0;
   display: flex;
-  padding-bottom: 6px;
+  padding-bottom: var(--tab-pad-bottom, 6px);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   background: rgba(242, 242, 247, 0.78);

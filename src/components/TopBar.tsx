@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { IconVolver } from './icons';
 import styles from './TopBar.module.css';
 
 export interface TopBarAction {
@@ -25,15 +26,19 @@ interface TopBarProps {
 export function TopBar({ title, action, back, slotRef }: TopBarProps) {
   if (slotRef) return <header className={styles.topBar} ref={slotRef} />;
   const actions = action ? (Array.isArray(action) ? action : [action]) : [];
+  // Solo se reserva el hueco de la etiqueta si algún botón la enseña; si no, el icono queda
+  // centrado con el título.
+  const conEtiquetas = actions.some((a) => a.showLabel);
   return (
     <header className={styles.topBar}>
-      {back && (
-        <button type="button" className={styles.backRow} onClick={back.onClick}>
-          ‹ {back.label}
-        </button>
-      )}
+      {/* El volver va en la misma fila que el título: más arriba, iOS 27 lo difumina. */}
       <div className={styles.titleRow}>
-        <h1 className={styles.title}>{title}</h1>
+        {back && (
+          <button type="button" className={styles.back} onClick={back.onClick} aria-label={`Volver a ${back.label}`}>
+            <IconVolver />
+          </button>
+        )}
+        <h1 className={back ? `${styles.title} ${styles.compacto}` : styles.title}>{title}</h1>
         {actions.length > 0 && (
           <div className={styles.actions}>
             {actions.map((a) => (
@@ -45,12 +50,13 @@ export function TopBar({ title, action, back, slotRef }: TopBarProps) {
                 aria-label={a.label}
               >
                 {a.icon}
-                {/* Siempre se renderiza (incluso sin showLabel), oculta con visibility en vez de
-                    no montarla, para que el icono quede a la misma altura en los 4 botones —
-                    solo visibility:hidden reserva el hueco sin mostrar el texto. */}
-                <span className={`${styles.gearLabel} ${a.showLabel ? '' : styles.gearLabelHidden}`}>
-                  {a.label}
-                </span>
+                {/* Con etiquetas, todos la llevan (oculta con visibility si no toca) para que
+                    los iconos queden a la misma altura. */}
+                {conEtiquetas && (
+                  <span className={`${styles.gearLabel} ${a.showLabel ? '' : styles.gearLabelHidden}`}>
+                    {a.label}
+                  </span>
+                )}
               </button>
             ))}
           </div>

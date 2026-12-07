@@ -17,24 +17,43 @@
   }
 }
 
-.backRow {
-  align-self: flex-start;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-accent);
-  margin-bottom: 2px;
-}
-
+/* Mismo alto que la cabecera propia de Gym. */
 .titleRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  min-height: 70px;
+}
+
+.back {
+  flex-shrink: 0;
+  width: 32px;
+  height: 44px;
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+}
+
+.back svg {
+  height: 21px;
 }
 
 .title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+.title.compacto {
+  font-size: 20px;
 }
 
 .actions {
@@ -43,9 +62,7 @@
   gap: 6px;
 }
 
-/* Estructura idéntica para los 4 botones (con o sin etiqueta visible) para que el icono quede
-   siempre a la misma altura — ver el comentario en TopBar.tsx sobre por qué el <span> de la
-   etiqueta se renderiza siempre, solo oculto con visibility cuando no toca mostrarla. */
+/* Estructura idéntica para todos los botones de una cabecera, ver TopBar.tsx. */
 .gearButton {
   min-width: 40px;
   height: 44px;

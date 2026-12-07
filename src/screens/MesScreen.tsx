@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { IconVolver } from '../components/icons';
 import styles from './MesScreen.module.css';
 import { formatMonthLabel, getWeekDays, isSameDate, toISODate } from '../lib/week';
 import { getAllPlatos, getComidasEnRango, type Comida, type Plato, type TipoComida } from '../lib/db';
@@ -386,8 +387,8 @@ export function MesScreen() {
   return (
     <div className={styles.landscapeRoot}>
       <div className={styles.header}>
-        <button type="button" className={styles.backButton} onClick={() => navigate('/comidas')}>
-          ‹ Comidas
+        <button type="button" className={styles.backButton} onClick={() => navigate('/comidas')} aria-label="Volver a Comidas">
+          <IconVolver />
         </button>
         <h1 className={styles.title}>Mes</h1>
         {topOffset !== null && topOffset !== -1 && (
