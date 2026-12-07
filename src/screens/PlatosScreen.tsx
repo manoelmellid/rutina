@@ -6,6 +6,7 @@ import { IconPlus, IconAvanzar } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
 import { resincronizarRecetaHoy } from '../lib/consumo';
+import { useModo } from '../lib/modo';
 import {
   deletePlato,
   getAllCategorias,
@@ -32,6 +33,7 @@ export function PlatosScreen() {
   const { setTopLeftBack, setTitle, setTopRightAction } = useOutletContext<LayoutContext>();
   const navigate = useNavigate();
   const location = useLocation();
+  const { modoCompleto } = useModo();
   // Se puede llegar aquí con un plato concreto ya elegido (ej. tocar la ficha desde
   // la vista de Semana). Solo se lee al montar; después manda el estado local.
   const platoIdInicial = (location.state as { platoId?: string } | null)?.platoId ?? null;
@@ -99,7 +101,8 @@ export function PlatosScreen() {
       setTopRightAction(null);
     } else {
       setTitle(null);
-      setTopLeftBack({ label: 'Comidas', onClick: () => navigate('/comidas') });
+      // En modo sencillo Platos es una pestaña: no hay a dónde volver.
+      setTopLeftBack(modoCompleto ? { label: 'Comidas', onClick: () => navigate('/comidas') } : null);
       setTopRightAction({ icon: <IconPlus />, label: 'Crear plato', onClick: () => handleCreate() });
     }
     return () => {
@@ -107,7 +110,7 @@ export function PlatosScreen() {
       setTopLeftBack(null);
       setTopRightAction(null);
     };
-  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail, entradaDirecta]);
+  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail, entradaDirecta, modoCompleto]);
 
   const filtered = useMemo(() => {
     const sorted = [...platos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

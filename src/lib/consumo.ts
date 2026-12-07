@@ -4,6 +4,7 @@ import {
   consumirDeDespensa,
   getAllPlatos,
   getComidasEnRango,
+  getPreferencias,
   setComida,
   type Comida,
   type Plato,
@@ -42,6 +43,11 @@ function decidirConsumo(comida: Comida, plato: Plato | undefined, hoy: Date): De
   };
 }
 
+/** En modo sencillo la despensa no se toca. */
+async function despensaActiva(): Promise<boolean> {
+  return (await getPreferencias()).modoCompleto;
+}
+
 /**
  * Aplica `decidirConsumo` para una comida concreta: revierte lo del plato anterior si lo hubiera,
  * aplica lo del plato actual si toca, y guarda la comida con `consumoAplicado` al día. Devuelve la
@@ -53,6 +59,7 @@ export async function sincronizarConsumoComida(
   platoById: Map<string, Plato>,
   hoy: Date,
 ): Promise<Comida | null> {
+  if (!(await despensaActiva())) return null;
   const decision = decidirConsumo(comida, comida.platoId ? platoById.get(comida.platoId) : undefined, hoy);
   if (!decision.cambia) return null;
   for (const pi of decision.aRevertir) await addToDespensa(pi.ingredienteId, pi.cantidad, true);
@@ -80,6 +87,7 @@ function mismosIngredientes(a: PlatoIngrediente[], b: PlatoIngrediente[]): boole
  * semanas ya es historial, no tiene sentido reescribirla solo porque hoy cambies la receta.
  */
 export async function resincronizarRecetaHoy(plato: Plato, hoy: Date): Promise<void> {
+  if (!(await despensaActiva())) return;
   const hoyISO = toISODate(hoy);
   const comidasHoy = await getComidasEnRango(hoyISO, hoyISO);
   for (const c of comidasHoy) {
@@ -94,6 +102,21 @@ export async function resincronizarRecetaHoy(plato: Plato, hoy: Date): Promise<v
 const VENTANA_DIAS = 60; // cuánto para atrás se revisa en el barrido de arranque
 
 let enCurso: Promise<void> | null = null;
+
+/**
+ * Al activar el modo completo: las comidas de días anteriores a hoy se marcan como ya
+ * descontadas sin restar nada. Sin esto, el barrido de arranque restaría de golpe todo lo
+ * planificado mientras la despensa estaba parada. Hoy cuenta con normalidad.
+ */
+export async function darPorHechasSinRestar(hoy: Date): Promise<void> {
+  const desde = toISODate(addDays(hoy, -VENTANA_DIAS));
+  const ayer = toISODate(addDays(hoy, -1));
+  for (const c of await getComidasEnRango(desde, ayer)) {
+    if ((c.consumoAplicado?.platoId ?? null) === c.platoId) continue;
+    const consumoAplicado = c.platoId ? { platoId: c.platoId, ingredientes: [] } : null;
+    await setComida({ ...c, consumoAplicado });
+  }
+}
 
 /**
  * Barrido de arranque: revisa las comidas de los últimos `VENTANA_DIAS` días hasta hoy y

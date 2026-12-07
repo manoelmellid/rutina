@@ -103,6 +103,9 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
     'readwrite',
   );
 
+  // Se lee antes de borrar: un archivo sin `modoCompleto` no debe cambiar el modo actual.
+  const previas = await tx.objectStore('preferencias').get('main');
+
   if (mode === 'reemplazar') {
     await Promise.all([
       tx.objectStore('platos').clear(),
@@ -144,9 +147,11 @@ export async function importBackup(file: File, mode: ImportMode = 'reemplazar'):
     await tx.objectStore('categorias').put(categoria);
   }
 
-  if (data.preferencias) {
+  if (data.preferencias || previas) {
     await tx.objectStore('preferencias').put({
       ...PREFERENCIAS_DEFAULT,
+      ...(mode === 'fusionar' ? previas : undefined),
+      modoCompleto: previas?.modoCompleto ?? false,
       ...data.preferencias,
       id: 'main',
     });

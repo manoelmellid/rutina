@@ -96,6 +96,7 @@ export interface Preferencias {
   alcanceGenerador: AlcanceGenerador;
   alcanceDiaFin: number; // Date.getDay() convention (0 = domingo)
   alcanceDiasAdelante: number; // used when alcanceGenerador === 'diasAdelante'
+  modoCompleto: boolean; // false = solo comidas: sin Compra, Finanzas, Gym ni despensa
 }
 
 /** Único documento markdown abierto en Gym (fila única 'main'). */

@@ -390,7 +390,7 @@ export function MesScreen() {
         <button type="button" className={styles.backButton} onClick={() => navigate('/comidas')} aria-label="Volver a Comidas">
           <IconVolver />
         </button>
-        <h1 className={styles.title}>Mes</h1>
+        <h1 className={styles.title}>Calendario</h1>
         {topOffset !== null && topOffset !== -1 && (
           <button type="button" className={styles.todayButton} onClick={irAHoy}>
             Hoy

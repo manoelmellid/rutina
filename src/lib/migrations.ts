@@ -36,6 +36,7 @@ export const PREFERENCIAS_DEFAULT: Preferencias = {
   alcanceGenerador: 'semanaEnVista',
   alcanceDiaFin: 0, // Date.getDay() — 0 = domingo
   alcanceDiasAdelante: 7,
+  modoCompleto: false,
 };
 
 const UNIDADES: Unidad[] = ['g', 'ml', 'ud'];

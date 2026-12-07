@@ -7,6 +7,9 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel?: string;
   danger?: boolean;
+  /** Segunda opción. Con ella los botones van en columna. */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -21,6 +24,8 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   danger,
+  secondaryLabel,
+  onSecondary,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -37,10 +42,15 @@ export function ConfirmDialog({
       <div className={styles.dialog} onClick={(e) => e.stopPropagation()} role="alertdialog">
         <p className={styles.title}>{title}</p>
         {message && <p className={styles.message}>{message}</p>}
-        <div className={styles.buttons}>
+        <div className={`${styles.buttons} ${secondaryLabel ? styles.enColumna : ''}`}>
           {cancelLabel && (
             <button type="button" className={styles.cancel} onClick={onCancel}>
               {cancelLabel}
+            </button>
+          )}
+          {secondaryLabel && (
+            <button type="button" className={styles.confirm} onClick={onSecondary}>
+              {secondaryLabel}
             </button>
           )}
           <button

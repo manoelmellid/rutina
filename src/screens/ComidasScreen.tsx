@@ -19,6 +19,7 @@ import {
   type ResultadoGeneracion,
 } from '../lib/generador';
 import { sincronizarConsumoComida } from '../lib/consumo';
+import { useModo } from '../lib/modo';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
 import { ingredientesUrgentes } from '../lib/despensa';
 import {
@@ -79,6 +80,7 @@ export function ComidasScreen() {
   const { close: closePropuesta } = useSubViewHistory(propuesta !== null, () => setPropuesta(null));
   const { setTopRightAction } = useOutletContext<LayoutContext>();
   const navigate = useNavigate();
+  const { modoCompleto } = useModo();
   const targetCardRef = useRef<HTMLDivElement | null>(null);
   const dayListRef = useRef<HTMLDivElement | null>(null);
   const hasScrolledRef = useRef(false);
@@ -137,16 +139,26 @@ export function ComidasScreen() {
         variant: 'danger',
         onClick: () => navigate('/comidas/restricciones'),
       },
-      { icon: <IconMes />, label: 'Mes', showLabel: true, onClick: () => navigate('/comidas/mes') },
-      {
-        icon: <IconCarta />,
-        label: 'Platos',
-        showLabel: true,
-        onClick: () => navigate('/comidas/platos'),
-      },
+      // En modo sencillo estos dos van en la barra de abajo.
+      ...(modoCompleto
+        ? [
+            {
+              icon: <IconMes />,
+              label: 'Calendario',
+              showLabel: true,
+              onClick: () => navigate('/comidas/mes'),
+            },
+            {
+              icon: <IconCarta />,
+              label: 'Platos',
+              showLabel: true,
+              onClick: () => navigate('/comidas/platos'),
+            },
+          ]
+        : []),
     ]);
     return () => setTopRightAction(null);
-  }, [setTopRightAction, navigate, selection, propuesta, weekOffset, prefs, comidas]);
+  }, [setTopRightAction, navigate, selection, propuesta, weekOffset, prefs, comidas, modoCompleto]);
 
   // Coloca la vista en `targetFecha` (hoy por defecto, o el día que se tocó desde Mes) cuando esa
   // fecha cae en la semana visible; si no (p. ej. navegando con ‹/› a otra semana), vuelve al
@@ -292,12 +304,13 @@ export function ComidasScreen() {
     const fechas = [...new Set(slots.map((s) => s.fecha))].sort();
     if (fechas.length === 0) return;
     const rango = { desde: fechas[0], hasta: fechas[fechas.length - 1] };
-    // Un ingrediente en déficit (cantidad negativa, ver consumirDeDespensa en db.ts) no cuenta
+    // En modo sencillo el sorteo no mira la despensa. Un ingrediente en déficit (cantidad negativa, ver consumirDeDespensa en db.ts) no cuenta
     // como "hay algo en la despensa" — no hay comida física, es una deuda.
+    const enCasa = modoCompleto ? despensa : [];
     const despensaIngredienteIds = new Set(
-      despensa.filter((e) => e.cantidad > 0).map((e) => e.ingredienteId),
+      enCasa.filter((e) => e.cantidad > 0).map((e) => e.ingredienteId),
     );
-    const perecederosUrgentesIds = ingredientesUrgentes(despensa, ingredienteById, new Date());
+    const perecederosUrgentesIds = ingredientesUrgentes(enCasa, ingredienteById, new Date());
     const input: GeneradorInput = {
       slots,
       platos,

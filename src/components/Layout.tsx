@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import styles from './Layout.module.css';
 import { TopBar, type TopBarAction, type TopBarBack } from './TopBar';
 import { TabBar } from './TabBar';
 import type { LayoutContext } from '../lib/layoutContext';
 import { sincronizarConsumoPendiente } from '../lib/consumo';
+import { useModo } from '../lib/modo';
 
 const TITLES: Record<string, string> = {
   '/': 'Hoy',
@@ -18,8 +19,11 @@ const TITLES: Record<string, string> = {
   '/gym': 'Gym',
 };
 
+const SOLO_MODO_COMPLETO = ['/compra', '/finanzas', '/gym'];
+
 export function Layout() {
   const location = useLocation();
+  const { modoCompleto } = useModo();
   const [topRightAction, setTopRightAction] = useState<TopBarAction | TopBarAction[] | null>(null);
   const [topLeftBack, setTopLeftBack] = useState<TopBarBack | null>(null);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
@@ -39,6 +43,11 @@ export function Layout() {
   useEffect(() => {
     sincronizarConsumoPendiente(new Date());
   }, []);
+
+  const oculta = SOLO_MODO_COMPLETO.some(
+    (ruta) => location.pathname === ruta || location.pathname.startsWith(`${ruta}/`),
+  );
+  if (!modoCompleto && oculta) return <Navigate to="/" replace />;
 
   return (
     <div className={styles.page}>

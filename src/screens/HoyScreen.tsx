@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import styles from './HoyScreen.module.css';
 import { IconAjustes } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
+import { useModo } from '../lib/modo';
 import {
   esCompraUrgente,
   estadoCompra,
@@ -53,6 +54,7 @@ function resumenComida(comida: Comida | undefined, platoById: Map<string, Plato>
 export function HoyScreen() {
   const { setTopRightAction } = useOutletContext<LayoutContext>();
   const navigate = useNavigate();
+  const { modoCompleto } = useModo();
   const [comidasHoy, setComidasHoy] = useState<Comida[]>([]);
   const [platos, setPlatos] = useState<Plato[]>([]);
   const [estado, setEstado] = useState<EstadoCompra | null>(null);
@@ -71,6 +73,16 @@ export function HoyScreen() {
     async function cargar() {
       const hoy = new Date();
       const hoyISO = toISODate(hoy);
+      if (!modoCompleto) {
+        const [comidas, platosAll] = await Promise.all([
+          getComidasEnRango(hoyISO, hoyISO),
+          getAllPlatos(),
+        ]);
+        setComidasHoy(comidas);
+        setPlatos(platosAll);
+        setLoading(false);
+        return;
+      }
       const ventana = ventanaCompra(hoy);
       const [itemsRaw, comidasVentana, platosAll, despensaAll, ingredientesAll] = await Promise.all([
         getListaCompra(),
@@ -97,7 +109,7 @@ export function HoyScreen() {
       setLoading(false);
     }
     cargar();
-  }, []);
+  }, [modoCompleto]);
 
   const platoById = useMemo(() => new Map(platos.map((p) => [p.id, p])), [platos]);
 
@@ -131,10 +143,12 @@ export function HoyScreen() {
         })}
       </div>
 
-      <div className={`${styles.card} ${styles.compraCard}`}>
-        <p className={styles.compraLabel}>Compra</p>
-        <p className={`${styles.compraTexto} ${compraClase}`}>{compraTexto}</p>
-      </div>
+      {modoCompleto && (
+        <div className={`${styles.card} ${styles.compraCard}`}>
+          <p className={styles.compraLabel}>Compra</p>
+          <p className={`${styles.compraTexto} ${compraClase}`}>{compraTexto}</p>
+        </div>
+      )}
     </div>
   );
 }
