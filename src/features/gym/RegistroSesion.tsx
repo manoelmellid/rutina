@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
 import { MarkdownView } from '../../components/MarkdownView';
 import {
   deleteBorrador,
-  getBorrador,
   saveBorrador,
   saveEntreno,
   type BorradorEntreno,
   type EjercicioBorrador,
   type Entreno,
 } from '../../lib/db';
+import { centrarCampo } from '../../lib/centrarCampo';
 import { dividirEjercicios, type EjercicioSesion } from '../../lib/gymEjercicios';
 import {
   construirEjercicios,
@@ -29,40 +29,46 @@ interface RegistroSesionProps {
   /** Fecha real de hoy (YYYY-MM-DD). */
   hoy: string;
   entrenos: Entreno[];
+  /** Borrador de este día al montar; los cambios se avisan con `onBorrador`. */
+  borradorInicial: BorradorEntreno | null;
+  onBorrador: (borrador: BorradorEntreno | null) => void;
   onGuardado: (entreno: Entreno) => void;
 }
 
 /** Ejercicios de una sesión con su registro: borrador automático y "Guardar entreno". */
-export function RegistroSesion({ dia, titulo, contenido, hoy, entrenos, onGuardado }: RegistroSesionProps) {
+export function RegistroSesion({
+  dia,
+  titulo,
+  contenido,
+  hoy,
+  entrenos,
+  borradorInicial,
+  onBorrador,
+  onGuardado,
+}: RegistroSesionProps) {
   const sesion = useMemo(() => dividirEjercicios(contenido), [contenido]);
-  // `undefined` = aún cargando.
-  const [borrador, setBorrador] = useState<BorradorEntreno | null | undefined>(undefined);
+  const [borrador, setBorrador] = useState(borradorInicial);
   // Copia síncrona del borrador: dos cambios seguidos no pueden partir de un estado atrasado.
-  const borradorRef = useRef<BorradorEntreno | null>(null);
+  const borradorRef = useRef(borradorInicial);
   const [recienGuardado, setRecienGuardado] = useState(false);
 
   function fijarBorrador(b: BorradorEntreno | null) {
     borradorRef.current = b;
     setBorrador(b);
+    onBorrador(b);
   }
 
-  useEffect(() => {
-    let vigente = true;
-    getBorrador(dia).then((b) => {
-      if (!vigente) return;
-      // Un borrador de otro día sin nada apuntado no merece conservarse.
-      if (b && b.fecha !== hoy && !Object.values(b.ejercicios).some(tieneContenido)) {
-        deleteBorrador(dia);
-        b = null;
-      }
-      fijarBorrador(b);
-    });
-    return () => {
-      vigente = false;
-    };
+  // Un borrador de otro día sin nada apuntado no merece conservarse. Antes de pintar, para que
+  // no llegue a verse el aviso de "Borrador sin guardar".
+  useLayoutEffect(() => {
+    const b = borradorRef.current;
+    if (b && b.fecha !== hoy && !Object.values(b.ejercicios).some(tieneContenido)) {
+      deleteBorrador(dia);
+      fijarBorrador(null);
+    }
+    // Solo al montar o al cambiar de fecha.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dia, hoy]);
-
-  if (borrador === undefined) return null;
 
   const fecha = borrador?.fecha ?? hoy;
   const guardado = entrenos.find((e) => e.id === `${fecha}__${dia}`);
@@ -107,8 +113,12 @@ export function RegistroSesion({ dia, titulo, contenido, hoy, entrenos, onGuarda
 
   const registrable = sesion.ejercicios.some((e) => e.series !== null);
 
+  function alEnfocar(e: FocusEvent) {
+    if (e.target instanceof HTMLInputElement) centrarCampo(e.target);
+  }
+
   return (
-    <div>
+    <div onFocus={alEnfocar}>
       {borrador && borrador.fecha !== hoy && (
         <div className={styles.aviso}>
           <span>Borrador sin guardar del {fechaCorta(borrador.fecha)}</span>

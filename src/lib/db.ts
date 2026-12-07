@@ -416,9 +416,9 @@ export async function deleteEntrenos(ids: string[]): Promise<void> {
   await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
 }
 
-export async function getBorrador(dia: number): Promise<BorradorEntreno | null> {
+export async function getAllBorradores(): Promise<BorradorEntreno[]> {
   const db = await getDB();
-  return (await db.get('entrenoBorradores', String(dia))) ?? null;
+  return db.getAll('entrenoBorradores');
 }
 
 export async function saveBorrador(borrador: BorradorEntreno): Promise<void> {

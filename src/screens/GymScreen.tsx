@@ -10,9 +10,11 @@ import type { LayoutContext } from '../lib/layoutContext';
 import {
   clearGymDoc,
   deleteEntrenos,
+  getAllBorradores,
   getAllEntrenos,
   getGymDoc,
   setGymDoc,
+  type BorradorEntreno,
   type Entreno,
   type GymDoc,
 } from '../lib/db';
@@ -29,6 +31,8 @@ export function GymScreen() {
   const { setCabeceraPropia, headerSlot } = useOutletContext<LayoutContext>();
   const [doc, setDoc] = useState<GymDoc | null>(null);
   const [entrenos, setEntrenos] = useState<Entreno[]>([]);
+  // Los borradores se leen de golpe al entrar: al cambiar de día la sesión se pinta ya entera.
+  const [borradores, setBorradores] = useState<Record<string, BorradorEntreno | null>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,9 +57,10 @@ export function GymScreen() {
   }, []);
 
   useEffect(() => {
-    Promise.all([getGymDoc(), getAllEntrenos()]).then(([d, e]) => {
+    Promise.all([getGymDoc(), getAllEntrenos(), getAllBorradores()]).then(([d, e, b]) => {
       setDoc(d);
       setEntrenos(e);
+      setBorradores(Object.fromEntries(b.map((x) => [x.id, x])));
       setLoading(false);
     });
   }, []);
@@ -204,6 +209,8 @@ export function GymScreen() {
           contenido={sesion.contenido}
           hoy={fechaHoy}
           entrenos={entrenos}
+          borradorInicial={borradores[String(dia)] ?? null}
+          onBorrador={(b) => setBorradores((prev) => ({ ...prev, [String(dia)]: b }))}
           onGuardado={(nuevo) => setEntrenos((prev) => [...prev.filter((e) => e.id !== nuevo.id), nuevo])}
         />
       ) : (

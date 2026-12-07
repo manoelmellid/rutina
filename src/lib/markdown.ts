@@ -23,6 +23,11 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     const src = node.getAttribute('src');
     if (src && !RUTA_ABSOLUTA_RE.test(src)) {
       node.setAttribute('src', RUTA_IMAGENES + src.replace(/^(\.\/)+/, ''));
+      // Los GIFs de la app miden 180×180: reservar el hueco evita que el texto salte al cargarlos.
+      if (/\.gif$/i.test(src) && !node.hasAttribute('width') && !node.hasAttribute('height')) {
+        node.setAttribute('width', '180');
+        node.setAttribute('height', '180');
+      }
     }
     node.setAttribute('loading', 'lazy');
   }
