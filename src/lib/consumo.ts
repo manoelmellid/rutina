@@ -59,9 +59,9 @@ export async function sincronizarConsumoComida(
   platoById: Map<string, Plato>,
   hoy: Date,
 ): Promise<Comida | null> {
-  if (!(await despensaActiva())) return null;
+  // Primero se mira si hay algo que ajustar: casi nunca lo hay, y así no se lee nada de más.
   const decision = decidirConsumo(comida, comida.platoId ? platoById.get(comida.platoId) : undefined, hoy);
-  if (!decision.cambia) return null;
+  if (!decision.cambia || !(await despensaActiva())) return null;
   for (const pi of decision.aRevertir) await addToDespensa(pi.ingredienteId, pi.cantidad, true);
   for (const pi of decision.aAplicar) await consumirDeDespensa(pi.ingredienteId, pi.cantidad);
   await setComida(decision.comidaActualizada);
@@ -133,6 +133,7 @@ export function sincronizarConsumoPendiente(hoy: Date): Promise<void> {
 }
 
 async function ejecutar(hoy: Date): Promise<void> {
+  if (!(await despensaActiva())) return;
   const desde = toISODate(addDays(hoy, -VENTANA_DIAS));
   const hasta = toISODate(hoy);
   const [comidas, platos] = await Promise.all([getComidasEnRango(desde, hasta), getAllPlatos()]);

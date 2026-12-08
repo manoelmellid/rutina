@@ -304,11 +304,6 @@ export async function deleteIngrediente(id: string): Promise<void> {
   await db.delete('ingredientes', id);
 }
 
-export async function countPlatosConIngrediente(id: string): Promise<number> {
-  const platos = await getAllPlatos();
-  return platos.filter((p) => p.ingredientes.some((pi) => pi.ingredienteId === id)).length;
-}
-
 // ---------------------------------------------------------------------------
 // Categorías
 // ---------------------------------------------------------------------------

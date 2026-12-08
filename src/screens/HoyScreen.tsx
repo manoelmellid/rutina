@@ -109,23 +109,22 @@ export function HoyScreen() {
 
   useEffect(() => {
     async function cargar() {
-      // Hoy y los días siguientes, tantos en total como tenga el tramo del generador.
-      const total = diasDeVentana(await getPreferencias());
-      const dias = Array.from({ length: total }, (_, i) => toISODate(addDays(ahora, i)));
-      const [comidasDias, platosAll] = await Promise.all([
-        getComidasEnRango(dias[0], dias[dias.length - 1]),
+      // La ventana de Compra (8 días) contiene siempre los que pinta Hoy (7 como mucho), así que
+      // las comidas se piden una sola vez y todo lo demás a la vez.
+      const ventana = ventanaCompra(ahora);
+      const [prefs, comidasVentana, platosAll, compra] = await Promise.all([
+        getPreferencias(),
+        getComidasEnRango(ventana.desde, ventana.hasta),
         getAllPlatos(),
+        modoCompleto
+          ? Promise.all([getListaCompra(), getDespensa(), getAllIngredientes(), sesionDeGym(ahora.getDay())])
+          : null,
       ]);
+      // Hoy y los días siguientes, tantos en total como tenga el tramo del generador.
+      const dias = Array.from({ length: diasDeVentana(prefs) }, (_, i) => toISODate(addDays(ahora, i)));
 
-      if (modoCompleto) {
-        const ventana = ventanaCompra(ahora);
-        const [itemsRaw, comidasVentana, despensaAll, ingredientesAll, sesion] = await Promise.all([
-          getListaCompra(),
-          getComidasEnRango(ventana.desde, ventana.hasta),
-          getDespensa(),
-          getAllIngredientes(),
-          sesionDeGym(ahora.getDay()),
-        ]);
+      if (compra) {
+        const [itemsRaw, despensaAll, ingredientesAll, sesion] = compra;
         const resultado = reconciliarListaCompra({
           items: itemsRaw,
           comidas: comidasVentana,
@@ -143,7 +142,7 @@ export function HoyScreen() {
       }
 
       setFechas(dias);
-      setComidas(comidasDias);
+      setComidas(comidasVentana);
       setPlatos(platosAll);
       setLoading(false);
     }
