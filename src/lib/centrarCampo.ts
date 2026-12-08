@@ -19,7 +19,7 @@ function esCampo(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaE
   return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
 }
 
-function tecladoAbierto(): boolean {
+export function tecladoAbierto(): boolean {
   const alto = window.visualViewport?.height ?? window.innerHeight;
   altoCompleto = Math.max(altoCompleto, alto);
   return altoCompleto - alto > ALTO_MINIMO_TECLADO;
@@ -52,9 +52,9 @@ function deslizar(zona: HTMLElement, destino: number): void {
 }
 
 /**
- * Deja el campo recién enfocado a media altura del hueco que queda libre entre la cabecera y la
- * barra de pestañas (que con el teclado abierto va justo encima de él). Se repite si el alto
- * visible cambia mientras el campo sigue enfocado.
+ * Deja el campo recién enfocado a media altura del hueco que queda libre entre la cabecera y el
+ * teclado (o la barra de pestañas, si está a la vista). Se repite si el alto visible cambia
+ * mientras el campo sigue enfocado.
  */
 function centrarCampo(campo: HTMLElement): void {
   const zona = campo.closest<HTMLElement>('.app-content-scroll');

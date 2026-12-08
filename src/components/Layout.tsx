@@ -6,6 +6,7 @@ import { TabBar } from './TabBar';
 import type { LayoutContext } from '../lib/layoutContext';
 import { sincronizarConsumoPendiente } from '../lib/consumo';
 import { useModo } from '../lib/modo';
+import { tecladoAbierto } from '../lib/centrarCampo';
 
 const TITLES: Record<string, string> = {
   '/': 'Hoy',
@@ -30,6 +31,7 @@ export function Layout() {
   const [subtitle, setSubtitle] = useState<string | null>(null);
   const [cabeceraPropia, setCabeceraPropia] = useState(false);
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+  const [escribiendo, setEscribiendo] = useState(false);
   const title = customTitle ?? TITLES[location.pathname] ?? 'Rutina';
 
   const setTitle = useCallback((t: string | null) => setCustomTitle(t), []);
@@ -43,6 +45,17 @@ export function Layout() {
   // app lo reintenta (es idempotente).
   useEffect(() => {
     sincronizarConsumoPendiente(new Date());
+  }, []);
+
+  // Con el teclado abierto se quita el menú de abajo. Se pide además una casilla enfocada: así no
+  // desaparece solo porque la pantalla se haga más pequeña.
+  useEffect(() => {
+    const vista = window.visualViewport;
+    if (!vista) return;
+    const mirar = () =>
+      setEscribiendo(tecladoAbierto() && !!document.activeElement?.matches('input, textarea'));
+    vista.addEventListener('resize', mirar);
+    return () => vista.removeEventListener('resize', mirar);
   }, []);
 
   const oculta = SOLO_MODO_COMPLETO.some(
@@ -62,7 +75,7 @@ export function Layout() {
       <main className={`${styles.content} app-content-scroll`}>
         <Outlet context={context} />
       </main>
-      <TabBar />
+      {!escribiendo && <TabBar />}
     </div>
   );
 }
