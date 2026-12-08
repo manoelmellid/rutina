@@ -77,7 +77,7 @@
 }
 
 .generales {
-  margin-top: 16px;
+  margin-top: var(--separacion);
 }
 
 .generales > summary {
@@ -107,5 +107,5 @@
   font-size: 12px;
   color: var(--color-text-secondary);
   text-align: center;
-  margin: 16px 0 0;
+  margin: var(--separacion) 0 0;
 }

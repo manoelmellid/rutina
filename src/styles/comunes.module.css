@@ -6,7 +6,7 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  margin-bottom: 24px;
+  margin-bottom: var(--separacion);
 }
 
 .grupo > * + * {
@@ -70,7 +70,7 @@
 /* El mismo título dentro de un formulario, separado de lo de arriba. */
 .tituloCampo {
   composes: tituloSeccion;
-  margin-top: 4px;
+  margin-top: var(--separacion);
 }
 
 /* Campo de texto suelto sobre el fondo. */
@@ -93,16 +93,17 @@
 
 .buscador {
   composes: campo;
+  display: block;
   width: 100%;
   font-size: 17px;
-  margin-bottom: 14px;
+  margin-bottom: var(--separacion);
 }
 
 /* Campo con su botón de añadir al lado. */
 .filaAnadir {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: var(--separacion);
 }
 
 .filaAnadir input {
@@ -119,7 +120,7 @@
   color: #fff;
   background: var(--color-accent);
   border-radius: var(--radius-card);
-  margin-bottom: 10px;
+  margin-bottom: var(--separacion);
 }
 
 .botonGrande:disabled {

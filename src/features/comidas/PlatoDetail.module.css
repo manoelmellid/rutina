@@ -2,11 +2,6 @@
   composes: grupo from '../../styles/comunes.module.css';
 }
 
-/* Clase repetida: así manda sobre la común, se cargue en el orden que se cargue. */
-.ingredienteList.ingredienteList {
-  margin-bottom: 10px;
-}
-
 .ingredienteRow {
   display: flex;
   align-items: center;
@@ -36,7 +31,7 @@
 }
 
 .tipoRow {
-  margin-bottom: 16px;
+  margin-bottom: var(--separacion);
 }
 
 .cantidadInput {
@@ -67,7 +62,7 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 14px;
-  margin-bottom: 16px;
+  margin-bottom: var(--separacion);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -150,10 +145,11 @@
 .notas {
   composes: campo from '../../styles/comunes.module.css';
   width: 100%;
+  display: block;
   min-height: 90px;
   resize: vertical;
   font-family: inherit;
-  margin-bottom: 16px;
+  margin-bottom: var(--separacion);
 }
 
 /* Clase repetida: así manda sobre la común, se cargue en el orden que se cargue. */

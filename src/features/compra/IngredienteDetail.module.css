@@ -40,5 +40,5 @@
 .diasInput {
   composes: campo from '../../styles/comunes.module.css';
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: var(--separacion);
 }
