@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import sharedStyles from '../features/comidas/AsignarComidaPanel.module.css';
+import comunes from '../styles/comunes.module.css';
 import styles from './DespensaScreen.module.css';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
@@ -122,7 +122,7 @@ export function DespensaScreen() {
     const ing = ingMap.get(view.ingredienteId);
     if (lotes.length === 0) {
       return (
-        <p className={sharedStyles.emptyHint}>No quedan lotes de este ingrediente.</p>
+        <p className={comunes.vacio}>No quedan lotes de este ingrediente.</p>
       );
     }
     return (
@@ -146,9 +146,9 @@ export function DespensaScreen() {
   return (
     <div>
       {grupos.length === 0 ? (
-        <p className={sharedStyles.emptyHint}>La despensa está vacía. Añade tu primer producto con el botón +.</p>
+        <p className={comunes.vacio}>La despensa está vacía. Añade tu primer producto con el botón +.</p>
       ) : (
-        <div className={sharedStyles.group}>
+        <div className={comunes.grupo}>
           {grupos.map((grupo) => {
             const ing = ingMap.get(grupo.ingredienteId);
             const diasCaducidad = grupo.abierto ? diasHastaCaducar(grupo.abierto, ing, new Date()) : null;
@@ -156,25 +156,25 @@ export function DespensaScreen() {
               <button
                 key={grupo.ingredienteId}
                 type="button"
-                className={sharedStyles.row}
+                className={comunes.fila}
                 onClick={() => setView({ mode: 'detail', ingredienteId: grupo.ingredienteId })}
               >
                 <span className={styles.rowMain}>
                   <span>
                     {ing?.nombre ?? '(eliminado)'}
                     {enPlan.has(grupo.ingredienteId) && (
-                      <span className={styles.planBadge}>en el plan</span>
+                      <span className={comunes.pastillaAzul}>en el plan</span>
                     )}
                     {esUrgente(diasCaducidad) && (
-                      <span className={styles.caducaBadge}>{etiquetaCaducidad(diasCaducidad!)}</span>
+                      <span className={comunes.pastillaRoja}>{etiquetaCaducidad(diasCaducidad!)}</span>
                     )}
                     {grupo.abierto && grupo.abierto.cantidad < 0 && (
-                      <span className={styles.caducaBadge}>Debe</span>
+                      <span className={comunes.pastillaRoja}>Debe</span>
                     )}
                   </span>
-                  <span className={sharedStyles.rowSecondary}>{resumenLotes(grupo, ing)}</span>
+                  <span className={comunes.secundario}>{resumenLotes(grupo, ing)}</span>
                 </span>
-                <IconAvanzar className={sharedStyles.chevron} />
+                <IconAvanzar className={comunes.flecha} />
               </button>
             );
           })}
@@ -232,7 +232,7 @@ function AddForm({
     return (
       <div>
         <input
-          className={sharedStyles.search}
+          className={comunes.buscador}
           placeholder="Buscar ingrediente…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -240,22 +240,22 @@ function AddForm({
         {ingredientes.length === 0 ? (
           <button
             type="button"
-            className={sharedStyles.saveButton}
+            className={comunes.botonGrande}
             onClick={() => navigate('/compra/ingredientes')}
           >
             No hay ingredientes todavía. Crea el primero.
           </button>
         ) : (
-          <div className={sharedStyles.group}>
+          <div className={comunes.grupo}>
             {filtered.map((i) => (
               <button
                 key={i.id}
                 type="button"
-                className={sharedStyles.row}
+                className={comunes.fila}
                 onClick={() => pick(i)}
               >
                 <span>{i.nombre}</span>
-                <span className={sharedStyles.rowSecondary}>{UNIDAD_LABEL[i.unidad]}</span>
+                <span className={comunes.secundario}>{UNIDAD_LABEL[i.unidad]}</span>
               </button>
             ))}
           </div>
@@ -266,12 +266,12 @@ function AddForm({
 
   return (
     <div>
-      <div className={sharedStyles.group}>
-        <div className={sharedStyles.row}>
+      <div className={comunes.grupo}>
+        <div className={comunes.fila}>
           <span>{picked.nombre}</span>
           <button
             type="button"
-            className={sharedStyles.rowAccent}
+            className={comunes.acento}
             onClick={() => {
               setPickedId(null);
               setError(null);
@@ -282,9 +282,9 @@ function AddForm({
         </div>
       </div>
 
-      <p className={styles.fieldLabel}>Cantidad ({UNIDAD_LABEL[picked.unidad]})</p>
+      <p className={comunes.tituloCampo}>Cantidad ({UNIDAD_LABEL[picked.unidad]})</p>
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         inputMode="decimal"
         placeholder={
           picked.unidad === 'ud' ? 'ej. 6' : picked.unidad === 'ml' ? 'ej. 500 ml' : 'ej. 400 g'
@@ -306,7 +306,7 @@ function AddForm({
 
       {error && <p className={styles.error}>{error}</p>}
 
-      <button type="button" className={sharedStyles.saveButton} onClick={submit}>
+      <button type="button" className={comunes.botonGrande} onClick={submit}>
         Añadir a la despensa
       </button>
     </div>
@@ -328,7 +328,7 @@ function DetailView({
 }) {
   return (
     <div>
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         {lotes.map((lote) => (
           <LoteRow
             key={`${lote.id}:${lote.cantidad}`}
@@ -376,7 +376,7 @@ function LoteRow({
   }
 
   return (
-    <div className={sharedStyles.row}>
+    <div className={comunes.fila}>
       <span className={styles.rowMain}>
         <input
           className={`${styles.loteInput} ${enDeficit ? styles.loteInputDeficit : ''}`}
@@ -388,12 +388,12 @@ function LoteRow({
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
           }}
         />
-        <span className={enDeficit ? styles.deficitText : sharedStyles.rowSecondary}>
+        <span className={enDeficit ? styles.deficitText : comunes.secundario}>
           {etiquetaLote(lote)}
           {diasCaducidad !== null && (
             <>
               {' · '}
-              <span className={esUrgente(diasCaducidad) ? styles.caducaBadge : styles.caducidadPlana}>
+              <span className={esUrgente(diasCaducidad) ? comunes.pastillaRoja : styles.caducidadPlana}>
                 {etiquetaCaducidad(diasCaducidad)}
               </span>
             </>
@@ -402,7 +402,7 @@ function LoteRow({
       </span>
       <button
         type="button"
-        className={confirming ? sharedStyles.rowDanger : sharedStyles.rowSecondary}
+        className={confirming ? comunes.peligro : comunes.secundario}
         onClick={() => {
           if (confirming) onDelete(lote.id);
           else setConfirming(true);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import comunes from '../styles/comunes.module.css';
 import styles from './HoyScreen.module.css';
 import { IconAjustes, IconAvanzar, IconCompra, IconGym } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
@@ -175,17 +176,17 @@ export function HoyScreen() {
 
   return (
     <div>
-      <div className={styles.grupo}>
+      <div className={comunes.grupo}>
         {TIPOS.map(({ tipo, label }) => {
           const comida = comidaDe(hoy, tipo);
           const r = resumenComida(comida, platoById);
           return (
-            <button key={tipo} type="button" className={`${styles.fila} ${styles.filaHoy}`} onClick={() => abrirHoy(comida)}>
+            <button key={tipo} type="button" className={`${comunes.fila} ${styles.filaHoy}`} onClick={() => abrirHoy(comida)}>
               <span className={styles.info}>
                 <span className={styles.etiqueta}>{label}</span>
                 <span className={`${styles.platoHoy} ${r.clase}`}>{r.texto}</span>
               </span>
-              <IconAvanzar className={styles.flecha} />
+              <IconAvanzar className={comunes.flecha} />
             </button>
           );
         })}
@@ -216,12 +217,12 @@ export function HoyScreen() {
 
       {siguientes.length > 0 && (
         <>
-          <p className={styles.seccion}>Próximos días</p>
-          <div className={styles.grupo}>
+          <p className={comunes.tituloSeccion}>Próximos días</p>
+          <div className={comunes.grupo}>
             {siguientes.map((fecha) => {
               const d = parseISODate(fecha);
               return (
-                <button key={fecha} type="button" className={styles.fila} onClick={() => irAComidas(fecha)}>
+                <button key={fecha} type="button" className={comunes.fila} onClick={() => irAComidas(fecha)}>
                   <span className={styles.fecha}>
                     <span className={styles.diaSemana}>{formatShortWeekday(d)}</span>
                     <span className={styles.diaNumero}>{d.getDate()}</span>
@@ -236,7 +237,7 @@ export function HoyScreen() {
                       );
                     })}
                   </span>
-                  <IconAvanzar className={styles.flecha} />
+                  <IconAvanzar className={comunes.flecha} />
                 </button>
               );
             })}

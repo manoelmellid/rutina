@@ -1,6 +1,7 @@
 import { IconAvanzar } from '../../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import comunes from '../../styles/comunes.module.css';
 import styles from './AsignarComidaPanel.module.css';
 import { formatFullDayLabel, parseISODate } from '../../lib/week';
 import type { LayoutContext } from '../../lib/layoutContext';
@@ -92,7 +93,7 @@ export function AsignarComidaPanel({
         )}
 
         <input
-          className={styles.search}
+          className={comunes.buscador}
           placeholder="Añadir nota (ej. Empanada) y pulsa Enter"
           value={tagInput}
           onChange={(e) => setTagInput(e.target.value)}
@@ -106,7 +107,7 @@ export function AsignarComidaPanel({
 
         <button
           type="button"
-          className={styles.saveButton}
+          className={comunes.botonGrande}
           onClick={() => onAssignEspecial(mode, tags)}
         >
           Guardar
@@ -120,39 +121,39 @@ export function AsignarComidaPanel({
       <p className={styles.dateLabel}>{dateLabel}</p>
 
       <input
-        className={styles.search}
+        className={comunes.buscador}
         placeholder="Buscar plato…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
       {currentComida && (
-        <div className={styles.group}>
-          <button type="button" className={`${styles.row} ${styles.rowDanger}`} onClick={onClear}>
+        <div className={comunes.grupo}>
+          <button type="button" className={`${comunes.fila} ${comunes.peligro}`} onClick={onClear}>
             Quitar asignación
           </button>
         </div>
       )}
 
-      <div className={styles.group}>
-        <button type="button" className={styles.row} onClick={() => setMode('tupper')}>
+      <div className={comunes.grupo}>
+        <button type="button" className={comunes.fila} onClick={() => setMode('tupper')}>
           <span>Tupper</span>
-          <IconAvanzar className={styles.chevron} />
+          <IconAvanzar className={comunes.flecha} />
         </button>
-        <button type="button" className={styles.row} onClick={() => setMode('fuera')}>
+        <button type="button" className={comunes.fila} onClick={() => setMode('fuera')}>
           <span>Fuera</span>
-          <IconAvanzar className={styles.chevron} />
+          <IconAvanzar className={comunes.flecha} />
         </button>
       </div>
 
-      <div className={styles.group}>
+      <div className={comunes.grupo}>
         {filtered.length === 0 && (
-          <p className={styles.emptyHint}>
+          <p className={comunes.vacio}>
             No hay platos que coincidan. Créalos en la pantalla Platos.
           </p>
         )}
         {filtered.map((p) => (
-          <button key={p.id} type="button" className={styles.row} onClick={() => onAssignPlato(p.id)}>
+          <button key={p.id} type="button" className={comunes.fila} onClick={() => onAssignPlato(p.id)}>
             {p.nombre}
           </button>
         ))}

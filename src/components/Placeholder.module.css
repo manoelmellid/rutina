@@ -19,3 +19,7 @@
   margin: 0;
   line-height: 1.4;
 }
+
+.card > button {
+  margin-top: 20px;
+}

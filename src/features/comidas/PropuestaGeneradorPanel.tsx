@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import sharedStyles from './AsignarComidaPanel.module.css';
+import comunes from '../../styles/comunes.module.css';
 import styles from './PropuestaGeneradorPanel.module.css';
 import { formatFullDayLabel, parseISODate } from '../../lib/week';
 import type { LayoutContext } from '../../lib/layoutContext';
@@ -39,11 +39,11 @@ export function PropuestaGeneradorPanel({
 
   return (
     <div>
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         {propuesta.propuestas.map((p, index) => {
           const etiquetaSlot = `${formatFullDayLabel(parseISODate(p.fecha))} · ${p.tipo === 'comida' ? 'Comida' : 'Cena'}`;
           return (
-            <div key={`${p.fecha}__${p.tipo}`} className={sharedStyles.row}>
+            <div key={`${p.fecha}__${p.tipo}`} className={comunes.fila}>
               <span className={styles.slotInfo}>
                 <span className={styles.slotEtiqueta}>{etiquetaSlot}</span>
                 <span className={p.platoId ? undefined : styles.sinPlato}>
@@ -75,13 +75,13 @@ export function PropuestaGeneradorPanel({
       </div>
 
       {propuesta.sinCandidato > 0 && (
-        <p className={sharedStyles.emptyHint}>
+        <p className={comunes.vacio}>
           {propuesta.sinCandidato} hueco(s) sin plato: no hay platos de ese tipo o todos se
           repetían. Añade platos o baja las semanas sin repetir en Ajustes.
         </p>
       )}
 
-      <button type="button" className={sharedStyles.saveButton} onClick={onAccept}>
+      <button type="button" className={comunes.botonGrande} onClick={onAccept}>
         Aceptar
       </button>
       <div className={styles.secondaryRow}>

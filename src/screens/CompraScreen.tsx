@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import comunes from '../styles/comunes.module.css';
 import styles from './CompraScreen.module.css';
 import { CompraItemRow } from '../features/compra/CompraItemRow';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -159,9 +160,9 @@ export function CompraScreen() {
 
   return (
     <div>
-      <div className={styles.addRow}>
+      <div className={comunes.filaAnadir}>
         <input
-          className={styles.addInput}
+          className={comunes.campo}
           placeholder="Añadir artículo…"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
@@ -175,9 +176,9 @@ export function CompraScreen() {
       </div>
 
       {ordenados.length === 0 ? (
-        <p className={styles.emptyHint}>Tu lista está vacía. Añade algo arriba.</p>
+        <p className={comunes.vacio}>Tu lista está vacía. Añade algo arriba.</p>
       ) : (
-        <div className={styles.group}>
+        <div className={comunes.grupo}>
           {ordenados.map((item) => {
             const ing = item.ingredienteId ? ingredienteById.get(item.ingredienteId) : undefined;
             const nombreMostrado = item.ingredienteId ? (ing?.nombre ?? '(eliminado)') : item.nombre;
@@ -212,7 +213,7 @@ export function CompraScreen() {
       {comprados.length > 0 && (
         <button
           type="button"
-          className={styles.finishButton}
+          className={`${comunes.botonGrande} ${styles.finalizar}`}
           onClick={() => setConfirmingFinish(true)}
         >
           Compra finalizada ({comprados.length})

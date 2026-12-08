@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import sharedStyles from '../comidas/AsignarComidaPanel.module.css';
+import comunes from '../../styles/comunes.module.css';
 import styles from './IngredienteDetail.module.css';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { formatCantidad, parseCantidad } from '../../lib/units';
@@ -85,14 +85,14 @@ export function IngredienteDetail({
   return (
     <div>
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         placeholder="Nombre del ingrediente…"
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
       />
       {nombreDuplicado && <p className={styles.error}>Ya existe un ingrediente con este nombre.</p>}
 
-      <p className={styles.fieldLabel}>Unidad</p>
+      <p className={comunes.tituloCampo}>Unidad</p>
       <SegmentedControl<Unidad> options={UNIDAD_OPTIONS} value={unidad} onChange={setUnidad} />
       {usageCount > 0 && (
         <p className={styles.hint}>
@@ -100,7 +100,7 @@ export function IngredienteDetail({
         </p>
       )}
 
-      <p className={styles.fieldLabel}>Tamaño del paquete</p>
+      <p className={comunes.tituloCampo}>Tamaño del paquete</p>
       <div className={styles.paqueteRow}>
         <input
           className={styles.paqueteInput}
@@ -128,7 +128,7 @@ export function IngredienteDetail({
         <p className={styles.error}>No se entiende esa cantidad para la unidad elegida.</p>
       )}
 
-      <p className={styles.fieldLabel}>Días que dura abierto (opcional)</p>
+      <p className={comunes.tituloCampo}>Días que dura abierto (opcional)</p>
       <input
         className={styles.diasInput}
         type="number"
@@ -139,14 +139,14 @@ export function IngredienteDetail({
         onChange={(e) => setDias(e.target.value)}
       />
 
-      <button type="button" className={sharedStyles.saveButton} onClick={handleSave}>
+      <button type="button" className={comunes.botonGrande} onClick={handleSave}>
         Guardar cambios
       </button>
 
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         <button
           type="button"
-          className={`${sharedStyles.row} ${sharedStyles.rowDanger}`}
+          className={`${comunes.fila} ${comunes.peligro}`}
           onClick={handleDeleteClick}
         >
           {confirmingDelete

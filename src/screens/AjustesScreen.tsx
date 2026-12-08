@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import comunes from '../styles/comunes.module.css';
 import styles from './AjustesScreen.module.css';
 import { exportBackup, importBackup, type ImportMode } from '../lib/backup';
 import { sincronizarConsumoPendiente } from '../lib/consumo';
@@ -142,22 +143,22 @@ export function AjustesScreen() {
 
   return (
     <div>
-      <div className={styles.group}>
-        <div className={styles.row}>
+      <div className={comunes.grupo}>
+        <div className={comunes.fila}>
           <span>Modo completo</span>
           <Switch checked={modoCompleto} label="Modo completo" onChange={cambiarModo} />
         </div>
       </div>
       <p className={styles.nota}>Añade Compra, Gym y la despensa.</p>
 
-      <p className={styles.sectionLabel}>Datos</p>
-      <div className={styles.group}>
-        <button type="button" className={`${styles.row} ${styles.accion}`} onClick={() => exportBackup()}>
+      <p className={comunes.tituloSeccion}>Datos</p>
+      <div className={comunes.grupo}>
+        <button type="button" className={`${comunes.fila} ${comunes.acento}`} onClick={() => exportBackup()}>
           Exportar datos
         </button>
         <button
           type="button"
-          className={`${styles.row} ${styles.accion}`}
+          className={`${comunes.fila} ${comunes.acento}`}
           onClick={() => fileInputRef.current?.click()}
         >
           Importar datos
@@ -167,9 +168,9 @@ export function AjustesScreen() {
 
       {prefs && (
         <>
-          <p className={styles.sectionLabel}>Generador</p>
-          <div className={styles.group}>
-            <label className={styles.row}>
+          <p className={comunes.tituloSeccion}>Generador</p>
+          <div className={comunes.grupo}>
+            <label className={comunes.fila}>
               <span>Desde</span>
               <select
                 className={styles.select}
@@ -183,7 +184,7 @@ export function AjustesScreen() {
                 ))}
               </select>
             </label>
-            <div className={styles.row}>
+            <div className={comunes.fila}>
               <span>Hasta</span>
               <span className={styles.fin}>
                 <select
@@ -205,7 +206,7 @@ export function AjustesScreen() {
                 />
               </span>
             </div>
-            <div className={styles.row}>
+            <div className={comunes.fila}>
               <span>Semanas sin repetir</span>
               <Stepper
                 value={prefs.semanasAntiRepeticion}
@@ -219,8 +220,8 @@ export function AjustesScreen() {
         </>
       )}
 
-      <div className={styles.group}>
-        <button type="button" className={styles.row} onClick={() => setEnCategorias(true)}>
+      <div className={comunes.grupo}>
+        <button type="button" className={comunes.fila} onClick={() => setEnCategorias(true)}>
           <span>Categorías de plato</span>
           <span className={styles.valor}>
             {categorias.length}
@@ -229,10 +230,10 @@ export function AjustesScreen() {
         </button>
       </div>
 
-      <div className={styles.group}>
+      <div className={comunes.grupo}>
         <button
           type="button"
-          className={`${styles.row} ${styles.peligro}`}
+          className={`${comunes.fila} ${comunes.centrada} ${comunes.peligro}`}
           onClick={() => setConfirmingClear(true)}
         >
           Borrar todos los datos

@@ -2,7 +2,7 @@ import { IconAvanzar } from '../components/icons';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { IngredienteDetail } from '../features/compra/IngredienteDetail';
-import sharedStyles from '../features/comidas/AsignarComidaPanel.module.css';
+import comunes from '../styles/comunes.module.css';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
 import {
@@ -129,7 +129,7 @@ export function IngredientesScreen() {
   return (
     <div>
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         placeholder="Buscar o crear ingrediente…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -139,21 +139,21 @@ export function IngredientesScreen() {
       />
 
       {query.trim() && exactMatch && (
-        <p className={sharedStyles.emptyHint}>Ya existe un ingrediente con este nombre, lo tienes debajo.</p>
+        <p className={comunes.vacio}>Ya existe un ingrediente con este nombre, lo tienes debajo.</p>
       )}
 
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         {query.trim() && !exactMatch && (
           <button
             type="button"
-            className={`${sharedStyles.row} ${sharedStyles.rowAccent}`}
+            className={`${comunes.fila} ${comunes.acento}`}
             onClick={handleCreate}
           >
             + Crear "{query.trim()}"
           </button>
         )}
         {filtered.length === 0 && !query.trim() && (
-          <p className={sharedStyles.emptyHint}>
+          <p className={comunes.vacio}>
             Aún no tienes ingredientes. Escribe uno arriba para crearlo.
           </p>
         )}
@@ -161,11 +161,11 @@ export function IngredientesScreen() {
           <button
             key={i.id}
             type="button"
-            className={sharedStyles.row}
+            className={comunes.fila}
             onClick={() => abrirIngrediente(i.id)}
           >
             <span>{i.nombre}</span>
-            <IconAvanzar className={sharedStyles.chevron} />
+            <IconAvanzar className={comunes.flecha} />
           </button>
         ))}
       </div>

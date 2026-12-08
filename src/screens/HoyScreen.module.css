@@ -1,39 +1,5 @@
-.grupo {
-  background: var(--color-card);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  margin-bottom: 24px;
-}
-
-/* Separador entre filas, sangrado como en iOS. */
-.grupo > * + * {
-  position: relative;
-}
-
-.grupo > * + *::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 16px;
-  right: 0;
-  border-top: 0.5px solid var(--color-border);
-}
-
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  min-height: 50px;
-  padding: 10px 16px;
-  font-size: 17px;
-  color: var(--color-text);
-  text-align: left;
-}
-
-.filaHoy {
+/* Clase repetida: así manda sobre la común, se cargue en el orden que se cargue. */
+.filaHoy.filaHoy {
   min-height: 72px;
 }
 
@@ -54,13 +20,6 @@
   font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
-}
-
-.flecha {
-  flex-shrink: 0;
-  width: auto;
-  height: 13px;
-  color: var(--color-text-secondary);
 }
 
 /* Compra y Gym (modo completo): lado a lado, pegadas a la comida de hoy. */
@@ -113,15 +72,6 @@
   color: var(--color-danger);
 }
 
-.seccion {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin: 0 16px 8px;
-}
-
 .fecha {
   display: flex;
   flex-direction: column;
@@ -150,6 +100,7 @@
   min-width: 0;
   font-size: 15px;
   line-height: 1.6;
+  padding: 2px 0;
 }
 
 .recortado {
@@ -160,7 +111,6 @@
 
 .valorVacio {
   color: var(--color-text-secondary);
-  font-style: italic;
   font-weight: 400;
 }
 

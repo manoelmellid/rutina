@@ -19,6 +19,7 @@ import {
   ultimaVez,
 } from '../../lib/gymRegistro';
 import { TarjetaEjercicio } from './TarjetaEjercicio';
+import comunes from '../../styles/comunes.module.css';
 import styles from './RegistroSesion.module.css';
 
 interface RegistroSesionProps {
@@ -142,7 +143,7 @@ export function RegistroSesion({
 
       {registrable && (
         <>
-          <button type="button" className={styles.guardar} disabled={!aGuardar.length} onClick={guardar}>
+          <button type="button" className={`${comunes.botonGrande} ${styles.guardar}`} disabled={!aGuardar.length} onClick={guardar}>
             Guardar entreno
           </button>
           <p className={styles.estado} role="status">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import sharedStyles from '../comidas/AsignarComidaPanel.module.css';
+import comunes from '../../styles/comunes.module.css';
 import styles from './CategoriasManager.module.css';
 import {
   countPlatosConCategoria,
@@ -77,9 +77,9 @@ export function CategoriasManager({ categorias, onChange }: CategoriasManagerPro
 
   return (
     <div>
-      <div className={styles.addRow}>
+      <div className={comunes.filaAnadir}>
         <input
-          className={styles.addInput}
+          className={comunes.campo}
           placeholder="Nueva categoría…"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
@@ -92,13 +92,13 @@ export function CategoriasManager({ categorias, onChange }: CategoriasManagerPro
         </button>
       </div>
 
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         {sorted.map((c) => {
           const isFallback = c.id === CATEGORIA_FALLBACK_ID;
           const merging = deleteState?.id === c.id;
           return (
-            <div key={c.id} className={styles.rowWrap}>
-              <div className={sharedStyles.row}>
+            <div key={c.id}>
+              <div className={comunes.fila}>
                 {renamingId === c.id ? (
                   <input
                     className={styles.renameInput}

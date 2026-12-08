@@ -1,17 +1,9 @@
-.sectionLabel {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin: 4px 4px 8px;
+.ingredienteList {
+  composes: grupo from '../../styles/comunes.module.css';
 }
 
-.ingredienteList {
-  background: var(--color-card);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
+/* Clase repetida: así manda sobre la común, se cargue en el orden que se cargue. */
+.ingredienteList.ingredienteList {
   margin-bottom: 10px;
 }
 
@@ -19,12 +11,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 0.5px solid var(--color-border);
-}
-
-.ingredienteList .ingredienteRow:last-child {
-  border-bottom: none;
+  padding: 10px 12px 10px 16px;
 }
 
 .ingredienteNombre {
@@ -134,7 +121,7 @@
 .nombreWarning {
   font-size: 13px;
   color: var(--color-danger);
-  margin: 4px 4px 8px;
+  margin: 4px 16px 8px;
 }
 
 .inlineCreateError {
@@ -161,19 +148,16 @@
 }
 
 .notas {
+  composes: campo from '../../styles/comunes.module.css';
   width: 100%;
   min-height: 90px;
-  font-size: 16px;
-  padding: 12px 14px;
-  border-radius: var(--radius-control);
-  background: var(--color-card);
-  color: var(--color-text);
-  border: none;
   resize: vertical;
   font-family: inherit;
   margin-bottom: 16px;
 }
 
-.notas::placeholder {
-  color: var(--color-text-secondary);
+/* Clase repetida: así manda sobre la común, se cargue en el orden que se cargue. */
+.notas.notas {
+  padding-top: 12px;
+  padding-bottom: 12px;
 }

@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import comunes from '../../styles/comunes.module.css';
 import styles from './CompraItemRow.module.css';
 
 interface CompraItemRowProps {
@@ -12,7 +13,7 @@ interface CompraItemRowProps {
 }
 
 // forwardRef (en vez de envolver en un <div> extra desde CompraScreen) para que .row siga siendo
-// hijo DIRECTO de .group -- el CSS de .row:first-child depende de eso, un wrapper lo rompería.
+// hijo DIRECTO del grupo -- el separador entre filas depende de eso, un wrapper lo rompería.
 export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(function CompraItemRow(
   { nombre, comprado, cantidadLabel, origenLabel, avisoObsoleto, onToggle, onDelete },
   ref,
@@ -30,7 +31,7 @@ export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(func
       <button type="button" className={styles.texts} onClick={onToggle}>
         <p className={`${styles.nombre} ${comprado ? styles.nombreComprado : ''}`}>
           {nombre}
-          {avisoObsoleto && <span className={styles.avisoObsoleto}>ya no hace falta</span>}
+          {avisoObsoleto && <span className={comunes.pastillaGris}>ya no hace falta</span>}
         </p>
         {cantidadLabel && <p className={styles.cantidad}>{cantidadLabel}</p>}
         {origenLabel && <p className={styles.origen}>{origenLabel}</p>}

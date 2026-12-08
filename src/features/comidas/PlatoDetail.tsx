@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import sharedStyles from './AsignarComidaPanel.module.css';
+import comunes from '../../styles/comunes.module.css';
 import styles from './PlatoDetail.module.css';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { CategoriaPicker } from './CategoriaPicker';
@@ -140,19 +140,19 @@ export function PlatoDetail({
   return (
     <div>
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         placeholder="Nuevo plato"
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
       />
       {nombreDuplicado && <p className={styles.nombreWarning}>Ya existe un plato con este nombre.</p>}
 
-      <p className={styles.sectionLabel}>Tipo</p>
+      <p className={comunes.tituloCampo}>Tipo</p>
       <div className={styles.tipoRow}>
         <SegmentedControl<PlatoTipo> options={TIPO_OPTIONS} value={tipo} onChange={setTipo} />
       </div>
 
-      <p className={styles.sectionLabel}>Categorías</p>
+      <p className={comunes.tituloCampo}>Categorías</p>
       <CategoriaPicker
         categorias={categorias}
         selected={categoriaIds}
@@ -163,7 +163,7 @@ export function PlatoDetail({
         }
       />
 
-      <p className={styles.sectionLabel}>Ingredientes</p>
+      <p className={comunes.tituloCampo}>Ingredientes</p>
 
       {items.length > 0 && (
         <div className={styles.ingredienteList}>
@@ -219,7 +219,7 @@ export function PlatoDetail({
       )}
 
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         placeholder="Añadir ingrediente…"
         value={addQuery}
         onChange={(e) => {
@@ -231,12 +231,12 @@ export function PlatoDetail({
       {addQuery.trim() && (
         <>
           {availableFiltered.length > 0 && (
-            <div className={sharedStyles.group}>
+            <div className={comunes.grupo}>
               {availableFiltered.map((ing) => (
                 <button
                   key={ing.id}
                   type="button"
-                  className={sharedStyles.row}
+                  className={comunes.fila}
                   onClick={() => addExisting(ing.id)}
                 >
                   {ing.nombre}
@@ -296,7 +296,7 @@ export function PlatoDetail({
         </>
       )}
 
-      <p className={styles.sectionLabel}>Elaboración</p>
+      <p className={comunes.tituloCampo}>Elaboración</p>
       <textarea
         className={styles.notas}
         placeholder="Pasos, notas…"
@@ -306,7 +306,7 @@ export function PlatoDetail({
 
       <button
         type="button"
-        className={sharedStyles.saveButton}
+        className={comunes.botonGrande}
         onClick={() =>
           onSave({
             ...plato,
@@ -321,10 +321,10 @@ export function PlatoDetail({
         Guardar cambios
       </button>
 
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         <button
           type="button"
-          className={`${sharedStyles.row} ${sharedStyles.rowDanger}`}
+          className={`${comunes.fila} ${comunes.peligro}`}
           onClick={handleDeleteClick}
         >
           {confirmingDelete

@@ -1,0 +1,161 @@
+/* Estilos que usan varias pantallas. Ver DISENO.md antes de añadir uno parecido en otro sitio. */
+
+/* Grupo de filas, con los separadores metidos como en iOS. */
+.grupo {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.grupo > * + * {
+  position: relative;
+}
+
+.grupo > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 0.5px solid var(--color-border);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 16px;
+  font-size: 17px;
+  text-align: left;
+}
+
+.fila.centrada {
+  justify-content: center;
+}
+
+.secundario {
+  color: var(--color-text-secondary);
+}
+
+.acento {
+  color: var(--color-accent);
+}
+
+.peligro {
+  color: var(--color-danger);
+}
+
+/* Flecha de "se puede entrar". */
+.flecha {
+  flex-shrink: 0;
+  width: auto;
+  height: 13px;
+  color: var(--color-text-secondary);
+}
+
+.tituloSeccion {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 16px 8px;
+}
+
+/* El mismo título dentro de un formulario, separado de lo de arriba. */
+.tituloCampo {
+  composes: tituloSeccion;
+  margin-top: 4px;
+}
+
+/* Campo de texto suelto sobre el fondo. */
+.campo {
+  font-size: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+  border: none;
+}
+
+.campo::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.campo:disabled {
+  opacity: 0.4;
+}
+
+.buscador {
+  composes: campo;
+  width: 100%;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+
+/* Campo con su botón de añadir al lado. */
+.filaAnadir {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filaAnadir input {
+  flex: 1;
+}
+
+.botonGrande {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-accent);
+  border-radius: var(--radius-card);
+  margin-bottom: 10px;
+}
+
+.botonGrande:disabled {
+  opacity: 0.4;
+}
+
+.vacio {
+  padding: 20px 4px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* Aviso en pastilla al lado de un nombre. */
+.pastilla {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.pastillaAzul {
+  composes: pastilla;
+  background: var(--color-accent);
+}
+
+.pastillaRoja {
+  composes: pastilla;
+  background: var(--color-danger);
+}
+
+.pastillaGris {
+  composes: pastilla;
+  background: var(--color-text-secondary);
+}

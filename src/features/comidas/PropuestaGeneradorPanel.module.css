@@ -1,6 +1,5 @@
 .sinPlato {
   color: var(--color-text-secondary);
-  font-style: italic;
 }
 
 .slotInfo {
@@ -10,6 +9,7 @@
   flex: 1;
   min-width: 0;
   gap: 2px;
+  padding: 6px 0;
 }
 
 .slotEtiqueta {
@@ -21,7 +21,7 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 14px 4px 14px 12px;
+  padding: 20px 4px 20px 12px;
   font-size: 19px;
   font-weight: 700;
   color: var(--color-accent);
@@ -31,7 +31,7 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 14px 4px 14px 14px;
+  padding: 20px 4px 20px 14px;
   color: var(--color-danger);
 }
 

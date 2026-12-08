@@ -22,6 +22,7 @@ import { entrenosABorrar, exportarMarkdown } from '../lib/gymRegistro';
 import { NOMBRES_DIA, dividirSesiones } from '../lib/gymSesiones';
 import { compartirTexto } from '../lib/compartir';
 import { toISODate } from '../lib/week';
+import { Placeholder } from '../components/Placeholder';
 import styles from './GymScreen.module.css';
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -118,15 +119,13 @@ export function GymScreen() {
 
   if (!doc || !sesiones) {
     return (
-      <div className={styles.card}>
-        <p className={styles.title}>Ningún archivo abierto</p>
-        <p className={styles.subtitle}>Abre un archivo .md para leerlo aquí.</p>
+      <Placeholder title="Ningún archivo abierto" subtitle="Abre un archivo .md para leerlo aquí.">
         <button type="button" className={styles.openButton} onClick={elegirArchivo}>
           Abrir archivo .md
         </button>
         {error && <p className={styles.error}>{error}</p>}
         {inputArchivo}
-      </div>
+      </Placeholder>
     );
   }
 
@@ -214,12 +213,10 @@ export function GymScreen() {
           onGuardado={(nuevo) => setEntrenos((prev) => [...prev.filter((e) => e.id !== nuevo.id), nuevo])}
         />
       ) : (
-        <div className={styles.card}>
-          <p className={styles.title}>Hoy toca descanso</p>
-          <p className={styles.subtitle}>
-            {proxima !== undefined ? `Próxima sesión: ${NOMBRES_DIA[proxima]}` : 'No hay más sesiones en el archivo.'}
-          </p>
-        </div>
+        <Placeholder
+          title="Hoy toca descanso"
+          subtitle={proxima !== undefined ? `Próxima sesión: ${NOMBRES_DIA[proxima]}` : 'No hay más sesiones en el archivo.'}
+        />
       )}
 
       {hayDias && sesiones.generales && (

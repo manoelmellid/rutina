@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { PlatoDetail } from '../features/comidas/PlatoDetail';
-import sharedStyles from '../features/comidas/AsignarComidaPanel.module.css';
+import comunes from '../styles/comunes.module.css';
 import { IconPlus, IconAvanzar } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
@@ -206,23 +206,23 @@ export function PlatosScreen() {
   return (
     <div>
       <input
-        className={sharedStyles.search}
+        className={comunes.buscador}
         placeholder="Buscar plato…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <div className={sharedStyles.group}>
+      <div className={comunes.grupo}>
         {filtered.length === 0 && !query.trim() && (
-          <p className={sharedStyles.emptyHint}>Aún no tienes platos. Usa "+" para crear el primero.</p>
+          <p className={comunes.vacio}>Aún no tienes platos. Usa "+" para crear el primero.</p>
         )}
         {filtered.length === 0 && query.trim() && (
-          <p className={sharedStyles.emptyHint}>Ningún plato coincide con "{query.trim()}".</p>
+          <p className={comunes.vacio}>Ningún plato coincide con "{query.trim()}".</p>
         )}
         {filtered.map((p) => (
-          <button key={p.id} type="button" className={sharedStyles.row} onClick={() => abrirPlato(p.id)}>
+          <button key={p.id} type="button" className={comunes.fila} onClick={() => abrirPlato(p.id)}>
             <span>{p.nombre}</span>
-            <IconAvanzar className={sharedStyles.chevron} />
+            <IconAvanzar className={comunes.flecha} />
           </button>
         ))}
       </div>
