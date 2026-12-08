@@ -22,22 +22,11 @@
   display: flex;
   align-items: center;
   padding: 20px 4px 20px 12px;
-  font-size: 19px;
-  font-weight: 700;
   color: var(--color-accent);
 }
 
 .quitarButton {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
   padding: 20px 4px 20px 14px;
-  color: var(--color-danger);
-}
-
-.quitarButton svg {
-  width: 14px;
-  height: 14px;
 }
 
 .oculto {
@@ -64,4 +53,9 @@
   background: var(--color-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--color-border);
+}
+
+.rerollButton svg {
+  width: auto;
+  height: 19px;
 }

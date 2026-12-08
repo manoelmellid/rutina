@@ -22,7 +22,11 @@
 }
 
 .tagRemove {
-  color: var(--color-text-secondary);
-  font-size: 16px;
-  line-height: 1;
+  padding: 3px 2px;
+}
+
+/* Más pequeña dentro de la pastilla. Clase repetida para mandar sobre la común. */
+.tagRemove.tagRemove svg {
+  width: 11px;
+  height: 11px;
 }

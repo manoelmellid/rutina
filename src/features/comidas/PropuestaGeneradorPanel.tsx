@@ -5,7 +5,7 @@ import styles from './PropuestaGeneradorPanel.module.css';
 import { formatFullDayLabel, parseISODate } from '../../lib/week';
 import type { LayoutContext } from '../../lib/layoutContext';
 import type { ResultadoGeneracion } from '../../lib/generador';
-import { IconXmark } from '../../components/icons';
+import { IconXmark, IconRecargar } from '../../components/icons';
 
 interface PropuestaGeneradorPanelProps {
   propuesta: ResultadoGeneracion;
@@ -59,11 +59,11 @@ export function PropuestaGeneradorPanel({
                 onClick={() => onRerollSlot(index)}
                 aria-label={`Volver a tirar: ${etiquetaSlot}`}
               >
-                ↻
+                <IconRecargar />
               </button>
               <button
                 type="button"
-                className={`${styles.quitarButton} ${p.platoId ? '' : styles.oculto}`}
+                className={`${comunes.botonQuitar} ${styles.quitarButton} ${p.platoId ? '' : styles.oculto}`}
                 onClick={() => onQuitarSlot(index)}
                 aria-label={`Quitar: ${etiquetaSlot}`}
               >

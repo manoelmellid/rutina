@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CATEGORIAS_VISIBLES } from '../../lib/ocultas';
+import { IconXmark } from '../../components/icons';
 import comunes from '../../styles/comunes.module.css';
 import styles from './PlatoDetail.module.css';
 import { SegmentedControl } from '../../components/SegmentedControl';
@@ -211,11 +212,11 @@ export function PlatoDetail({
                 <span className={styles.unitSuffix}>{ing ? UNIDAD_LABEL[ing.unidad] : ''}</span>
                 <button
                   type="button"
-                  className={styles.removeButton}
+                  className={`${comunes.botonQuitar} ${styles.removeButton}`}
                   onClick={() => removeItem(item.ingredienteId)}
                   aria-label="Quitar ingrediente"
                 >
-                  ×
+                  <IconXmark />
                 </button>
               </div>
             );

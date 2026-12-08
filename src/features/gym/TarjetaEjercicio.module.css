@@ -64,16 +64,7 @@
 }
 
 .quitar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 36px;
-  color: var(--color-danger);
-}
-
-.quitar svg {
-  width: 14px;
-  height: 14px;
 }
 
 .columna {
@@ -116,12 +107,17 @@
 }
 
 .igual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 36px;
-  font-size: 18px;
-  font-weight: 600;
   color: var(--color-accent);
   background: var(--color-bg);
   border-radius: 8px;
+}
+
+.igual svg {
+  width: 16px;
 }
 
 .igual:disabled {

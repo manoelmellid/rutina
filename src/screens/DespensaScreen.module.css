@@ -54,3 +54,9 @@
 .segundaLinea {
   font-size: 13px;
 }
+
+.abiertoToggle svg {
+  width: auto;
+  height: 11px;
+  margin-left: 6px;
+}

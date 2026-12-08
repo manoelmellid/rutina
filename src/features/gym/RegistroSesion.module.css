@@ -26,3 +26,9 @@
   text-align: center;
   color: var(--color-text-secondary);
 }
+
+.estado svg {
+  width: auto;
+  height: 10px;
+  margin: 0 1px;
+}

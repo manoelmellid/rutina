@@ -1,4 +1,4 @@
-import { IconAvanzar } from '../../components/icons';
+import { IconAvanzar, IconXmark } from '../../components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import comunes from '../../styles/comunes.module.css';
@@ -82,10 +82,10 @@ export function AsignarComidaPanel({
                 {t}
                 <button
                   type="button"
-                  className={styles.tagRemove}
+                  className={`${comunes.botonQuitar} ${styles.tagRemove}`}
                   onClick={() => setTags((prev) => prev.filter((_, idx) => idx !== i))}
                 >
-                  ×
+                  <IconXmark />
                 </button>
               </span>
             ))}

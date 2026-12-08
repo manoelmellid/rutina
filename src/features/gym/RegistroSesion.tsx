@@ -19,6 +19,7 @@ import {
   ultimaVez,
 } from '../../lib/gymRegistro';
 import { TarjetaEjercicio } from './TarjetaEjercicio';
+import { IconCheck } from '../../components/icons';
 import comunes from '../../styles/comunes.module.css';
 import styles from './RegistroSesion.module.css';
 
@@ -147,11 +148,15 @@ export function RegistroSesion({
             Guardar entreno
           </button>
           <p className={styles.estado} role="status">
-            {recienGuardado
-              ? `Entreno guardado ✓ ${fechaCorta(fecha)}`
-              : guardado && !borrador
-                ? `Guardado el ${fechaCorta(fecha)}`
-                : ''}
+            {recienGuardado ? (
+              <>
+                Entreno guardado <IconCheck /> {fechaCorta(fecha)}
+              </>
+            ) : guardado && !borrador ? (
+              `Guardado el ${fechaCorta(fecha)}`
+            ) : (
+              ''
+            )}
           </p>
         </>
       )}

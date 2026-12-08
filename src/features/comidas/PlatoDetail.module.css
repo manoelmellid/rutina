@@ -136,10 +136,7 @@
 }
 
 .removeButton {
-  color: var(--color-text-secondary);
-  font-size: 20px;
-  line-height: 1;
-  padding: 0 2px;
+  padding: 8px 2px;
 }
 
 .notas {

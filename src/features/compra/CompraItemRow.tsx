@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { IconXmark, IconCheck } from '../../components/icons';
 import comunes from '../../styles/comunes.module.css';
 import styles from './CompraItemRow.module.css';
 
@@ -26,7 +27,7 @@ export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(func
         onClick={onToggle}
         aria-label={comprado ? 'Marcar como no comprado' : 'Marcar como comprado'}
       >
-        {comprado && '✓'}
+        {comprado && <IconCheck />}
       </button>
       <button type="button" className={styles.texts} onClick={onToggle}>
         <p className={`${styles.nombre} ${comprado ? styles.nombreComprado : ''}`}>
@@ -36,8 +37,8 @@ export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(func
         {cantidadLabel && <p className={styles.cantidad}>{cantidadLabel}</p>}
         {origenLabel && <p className={styles.origen}>{origenLabel}</p>}
       </button>
-      <button type="button" className={styles.deleteButton} onClick={onDelete} aria-label="Eliminar">
-        ×
+      <button type="button" className={`${comunes.botonQuitar} ${styles.deleteButton}`} onClick={onDelete} aria-label="Eliminar">
+        <IconXmark />
       </button>
     </div>
   );

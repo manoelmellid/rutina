@@ -1,3 +1,4 @@
+import { IconMenos, IconPlus } from './icons';
 import styles from './Stepper.module.css';
 
 interface StepperProps {
@@ -27,7 +28,7 @@ export function Stepper({
         disabled={value <= min}
         aria-label="Restar"
       >
-        −
+        <IconMenos />
       </button>
       <span className={styles.value}>{value}</span>
       <button
@@ -37,7 +38,7 @@ export function Stepper({
         disabled={value >= max}
         aria-label="Sumar"
       >
-        +
+        <IconPlus />
       </button>
     </div>
   );

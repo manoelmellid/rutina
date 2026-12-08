@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { MarkdownView } from '../../components/MarkdownView';
-import { IconAvanzar, IconXmark } from '../../components/icons';
+import { IconAvanzar, IconIgual, IconXmark } from '../../components/icons';
 import type { EjercicioBorrador } from '../../lib/db';
 import type { EjercicioSesion } from '../../lib/gymEjercicios';
 import { FichaEjercicio } from './FichaEjercicio';
+import comunes from '../../styles/comunes.module.css';
 import styles from './TarjetaEjercicio.module.css';
 
 interface TarjetaEjercicioProps {
@@ -105,7 +106,7 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
                     disabled={!arriba.peso && !arriba.reps}
                     onClick={() => cambiarFila(i, { ...arriba })}
                   >
-                    =
+                    <IconIgual />
                   </button>
                 ) : (
                   <span />
@@ -114,7 +115,7 @@ export function TarjetaEjercicio({ ejercicio, estado, ultima, onCambio }: Tarjet
                   (i >= planeadas ? (
                     <button
                       type="button"
-                      className={styles.quitar}
+                      className={`${comunes.botonQuitar} ${styles.quitar}`}
                       aria-label={`Quitar serie ${i + 1}`}
                       onClick={() => onCambio({ ...estado, filas: estado.filas.filter((_, j) => j !== i) })}
                     >

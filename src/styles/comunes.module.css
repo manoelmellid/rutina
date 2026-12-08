@@ -126,6 +126,20 @@
   height: 18px;
 }
 
+/* La × de quitar algo pequeño: gris. El rojo se deja para borrar de verdad. */
+.botonQuitar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.botonQuitar svg {
+  width: 14px;
+  height: 14px;
+}
+
 .botonGrande {
   display: block;
   width: 100%;

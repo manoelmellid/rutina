@@ -4,7 +4,7 @@ import comunes from '../styles/comunes.module.css';
 import styles from './DespensaScreen.module.css';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
-import { IconPlus, IconAvanzar } from '../components/icons';
+import { IconPlus, IconAvanzar, IconCheck } from '../components/icons';
 import { formatCantidad, parseCantidad, UNIDAD_LABEL } from '../lib/units';
 import {
   agruparDespensa,
@@ -301,7 +301,8 @@ function AddForm({
         className={`${styles.abiertoToggle} ${abierto ? styles.abiertoToggleOn : ''}`}
         onClick={() => setAbierto((v) => !v)}
       >
-        {abierto ? 'Ya estaba abierto ✓' : 'Ya estaba abierto'}
+        Ya estaba abierto
+        {abierto && <IconCheck />}
       </button>
 
       {error && <p className={styles.error}>{error}</p>}
