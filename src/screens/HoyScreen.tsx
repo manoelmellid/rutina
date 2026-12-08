@@ -217,7 +217,7 @@ export function HoyScreen() {
 
       {siguientes.length > 0 && (
         <>
-          <p className={comunes.tituloSeccion}>Próximos días</p>
+          <p className={`${comunes.tituloSeccion} ${styles.proximos}`}>Próximos días</p>
           <div className={comunes.grupo}>
             {siguientes.map((fecha) => {
               const d = parseISODate(fecha);

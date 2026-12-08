@@ -121,3 +121,8 @@
 .valorEliminado {
   color: var(--color-danger);
 }
+
+/* Apartado distinto de lo de hoy: más aire. Clase repetida para mandar sobre la común. */
+.proximos.proximos {
+  margin-top: var(--separacion-apartado);
+}

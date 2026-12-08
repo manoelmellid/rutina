@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { CATEGORIAS_VISIBLES } from '../../lib/ocultas';
 import comunes from '../../styles/comunes.module.css';
 import styles from './PlatoDetail.module.css';
 import { SegmentedControl } from '../../components/SegmentedControl';
@@ -152,16 +153,20 @@ export function PlatoDetail({
         <SegmentedControl<PlatoTipo> options={TIPO_OPTIONS} value={tipo} onChange={setTipo} />
       </div>
 
-      <p className={comunes.tituloCampo}>Categorías</p>
-      <CategoriaPicker
-        categorias={categorias}
-        selected={categoriaIds}
-        onToggle={(id) =>
-          setCategoriaIds((prev) =>
-            prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
-          )
-        }
-      />
+      {CATEGORIAS_VISIBLES && (
+        <>
+          <p className={comunes.tituloCampo}>Categorías</p>
+          <CategoriaPicker
+            categorias={categorias}
+            selected={categoriaIds}
+            onToggle={(id) =>
+              setCategoriaIds((prev) =>
+                prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
+              )
+            }
+          />
+        </>
+      )}
 
       <p className={comunes.tituloCampo}>Ingredientes</p>
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { CATEGORIAS_VISIBLES } from '../lib/ocultas';
 import comunes from '../styles/comunes.module.css';
 import styles from './AjustesScreen.module.css';
 import { exportBackup, importBackup, type ImportMode } from '../lib/backup';
@@ -143,7 +144,7 @@ export function AjustesScreen() {
 
   return (
     <div>
-      <div className={comunes.grupo}>
+      <div className={`${comunes.grupo} ${styles.apartado}`}>
         <div className={comunes.fila}>
           <span>Modo completo</span>
           <Switch checked={modoCompleto} label="Modo completo" onChange={cambiarModo} />
@@ -152,7 +153,7 @@ export function AjustesScreen() {
       <p className={styles.nota}>Añade Compra, Gym y la despensa.</p>
 
       <p className={comunes.tituloSeccion}>Datos</p>
-      <div className={comunes.grupo}>
+      <div className={`${comunes.grupo} ${styles.apartado}`}>
         <button type="button" className={`${comunes.fila} ${comunes.acento}`} onClick={() => exportBackup()}>
           Exportar datos
         </button>
@@ -169,7 +170,7 @@ export function AjustesScreen() {
       {prefs && (
         <>
           <p className={comunes.tituloSeccion}>Generador</p>
-          <div className={comunes.grupo}>
+          <div className={`${comunes.grupo} ${styles.apartado}`}>
             <label className={comunes.fila}>
               <span>Desde</span>
               <select
@@ -220,17 +221,19 @@ export function AjustesScreen() {
         </>
       )}
 
-      <div className={comunes.grupo}>
-        <button type="button" className={comunes.fila} onClick={() => setEnCategorias(true)}>
-          <span>Categorías de plato</span>
-          <span className={styles.valor}>
-            {categorias.length}
-            <IconAvanzar />
-          </span>
-        </button>
-      </div>
+      {CATEGORIAS_VISIBLES && (
+        <div className={`${comunes.grupo} ${styles.apartado}`}>
+          <button type="button" className={comunes.fila} onClick={() => setEnCategorias(true)}>
+            <span>Categorías de plato</span>
+            <span className={styles.valor}>
+              {categorias.length}
+              <IconAvanzar />
+            </span>
+          </button>
+        </div>
+      )}
 
-      <div className={comunes.grupo}>
+      <div className={`${comunes.grupo} ${styles.apartado}`}>
         <button
           type="button"
           className={`${comunes.fila} ${comunes.centrada} ${comunes.peligro}`}

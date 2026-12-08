@@ -170,7 +170,7 @@ export function CompraScreen() {
             if (e.key === 'Enter') handleAdd();
           }}
         />
-        <button type="button" className={styles.addButton} onClick={handleAdd} aria-label="Añadir">
+        <button type="button" className={comunes.botonMas} onClick={handleAdd} aria-label="Añadir">
           <IconPlus />
         </button>
       </div>

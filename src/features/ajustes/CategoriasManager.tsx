@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { IconPlus } from '../../components/icons';
 import comunes from '../../styles/comunes.module.css';
 import styles from './CategoriasManager.module.css';
 import {
@@ -87,8 +88,8 @@ export function CategoriasManager({ categorias, onChange }: CategoriasManagerPro
             if (e.key === 'Enter') handleCreate();
           }}
         />
-        <button type="button" className={styles.addButton} onClick={handleCreate}>
-          Añadir
+        <button type="button" className={comunes.botonMas} onClick={handleCreate} aria-label="Añadir">
+          <IconPlus />
         </button>
       </div>
 

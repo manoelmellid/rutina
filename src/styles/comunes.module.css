@@ -110,6 +110,22 @@
   flex: 1;
 }
 
+.botonMas {
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.botonMas svg {
+  width: 18px;
+  height: 18px;
+}
+
 .botonGrande {
   display: block;
   width: 100%;

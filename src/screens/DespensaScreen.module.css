@@ -50,3 +50,7 @@
 .deficitText {
   color: var(--color-danger);
 }
+
+.segundaLinea {
+  font-size: 13px;
+}

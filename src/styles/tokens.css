@@ -16,6 +16,8 @@
 
   /* Separación entre un bloque y el siguiente (grupos, tarjetas, buscador, botones). */
   --separacion: 12px;
+  /* Antes de un apartado distinto (Hoy y Ajustes). */
+  --separacion-apartado: 24px;
 
   --tab-bar-height: 50px;
   /* Aire al final de las pantallas para que lo último quede por encima del menú inferior. */

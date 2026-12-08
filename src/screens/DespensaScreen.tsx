@@ -172,7 +172,7 @@ export function DespensaScreen() {
                       <span className={comunes.pastillaRoja}>Debe</span>
                     )}
                   </span>
-                  <span className={comunes.secundario}>{resumenLotes(grupo, ing)}</span>
+                  <span className={`${comunes.secundario} ${styles.segundaLinea}`}>{resumenLotes(grupo, ing)}</span>
                 </span>
                 <IconAvanzar className={comunes.flecha} />
               </button>
@@ -388,7 +388,7 @@ function LoteRow({
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
           }}
         />
-        <span className={enDeficit ? styles.deficitText : comunes.secundario}>
+        <span className={`${styles.segundaLinea} ${enDeficit ? styles.deficitText : comunes.secundario}`}>
           {etiquetaLote(lote)}
           {diasCaducidad !== null && (
             <>
