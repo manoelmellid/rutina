@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import styles from './TabBar.module.css';
-import { IconCarta, IconComidas, IconCompra, IconFinanzas, IconGym, IconHoy, IconMes } from './icons';
+import { IconCarta, IconComidas, IconCompra, IconGym, IconHoy, IconMes } from './icons';
 import { useModo } from '../lib/modo';
 
 interface Tab {
@@ -12,11 +12,11 @@ interface Tab {
   tambien?: string[];
 }
 
+// Finanzas está oculta hasta decidir qué va a ser (la ruta y la pantalla siguen).
 const TABS_COMPLETO: Tab[] = [
   { to: '/', label: 'Hoy', Icon: IconHoy, end: true },
   { to: '/comidas', label: 'Comidas', Icon: IconComidas },
   { to: '/compra', label: 'Compra', Icon: IconCompra },
-  { to: '/finanzas', label: 'Finanzas', Icon: IconFinanzas },
   { to: '/gym', label: 'Gym', Icon: IconGym },
 ];
 

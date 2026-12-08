@@ -4,6 +4,7 @@ import { useOutletContext } from 'react-router-dom';
 import styles from './AsignarComidaPanel.module.css';
 import { formatFullDayLabel, parseISODate } from '../../lib/week';
 import type { LayoutContext } from '../../lib/layoutContext';
+import { useSubViewHistory } from '../../lib/useSubViewHistory';
 import type { Comida, Especial, Plato, TipoComida } from '../../lib/db';
 
 interface AsignarComidaPanelProps {
@@ -37,19 +38,22 @@ export function AsignarComidaPanel({
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>(currentComida?.tags ?? []);
 
+  // Para que deslizar atrás desde Tupper/Fuera vuelva a la lista y no salga hasta Comidas.
+  const { close: cerrarEspecial } = useSubViewHistory(mode !== 'list', () => setMode('list'));
+
   useEffect(() => {
     if (mode === 'list') {
       setTitle(`Asignar ${tipoLabel}`);
       setTopLeftBack({ label: 'Comidas', onClick: onClose });
     } else {
       setTitle(mode === 'tupper' ? 'Tupper' : 'Fuera');
-      setTopLeftBack({ label: 'Atrás', onClick: () => setMode('list') });
+      setTopLeftBack({ label: 'Atrás', onClick: cerrarEspecial });
     }
     return () => {
       setTitle(null);
       setTopLeftBack(null);
     };
-  }, [mode, tipoLabel, onClose, setTitle, setTopLeftBack]);
+  }, [mode, tipoLabel, onClose, cerrarEspecial, setTitle, setTopLeftBack]);
 
   const filtered = useMemo(() => {
     const sorted = [...platos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

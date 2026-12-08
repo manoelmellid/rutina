@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-let subViewSeq = 0;
+// Arranca en la hora actual para no repetir números que sigan en el historial tras recargar.
+let subViewSeq = Date.now();
+
+/** Sub-vistas abiertas según una entrada del historial, de la de fuera a la de dentro. */
+function pilaDe(state: unknown): number[] {
+  return (state as { __subViews?: number[] } | null)?.__subViews ?? [];
+}
 
 export interface UseSubViewHistoryResult {
   /**
@@ -39,8 +45,10 @@ export function useSubViewHistory(active: boolean, onClose: () => void): UseSubV
   const tokenRef = useRef<number | null>(null);
   const prevActiveRef = useRef(false);
 
-  const handlePopState = useCallback(() => {
+  const handlePopState = useCallback((e: PopStateEvent) => {
     if (!pushedRef.current) return; // esta instancia no es la dueña de lo que acaba de pasar
+    // Se ha cerrado una sub-vista de dentro: la nuestra sigue abierta.
+    if (tokenRef.current !== null && pilaDe(e.state).includes(tokenRef.current)) return;
     pushedRef.current = false;
     onCloseRef.current();
   }, []);
@@ -58,13 +66,18 @@ export function useSubViewHistory(active: boolean, onClose: () => void): UseSubV
     if (active && !wasActive) {
       const token = ++subViewSeq;
       tokenRef.current = token;
-      window.history.pushState({ ...(window.history.state ?? {}), __subViewToken: token }, '');
+      window.history.pushState(
+        { ...(window.history.state ?? {}), __subViews: [...pilaDe(window.history.state), token] },
+        '',
+      );
       pushedRef.current = true;
     } else if (!active && wasActive && pushedRef.current) {
       // Se cerró por una vía que NO fue nuestro popstate (guardar/aceptar/borrar) — la entrada
-      // sintética queda colgando, la quitamos nosotros.
+      // sintética queda colgando, la quitamos nosotros (junto con las de dentro, si quedaban).
       pushedRef.current = false;
-      window.history.back();
+      const pila = pilaDe(window.history.state);
+      const i = tokenRef.current === null ? -1 : pila.indexOf(tokenRef.current);
+      window.history.go(i === -1 ? -1 : i - pila.length);
     }
   }, [active]);
 

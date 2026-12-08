@@ -148,7 +148,7 @@ export function AjustesScreen() {
           <Switch checked={modoCompleto} label="Modo completo" onChange={cambiarModo} />
         </div>
       </div>
-      <p className={styles.nota}>Añade Compra, Finanzas, Gym y la despensa.</p>
+      <p className={styles.nota}>Añade Compra, Gym y la despensa.</p>
 
       <p className={styles.sectionLabel}>Datos</p>
       <div className={styles.group}>
