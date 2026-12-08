@@ -35,8 +35,8 @@ export function CompraScreen() {
   const navigate = useNavigate();
   // FLIP para el reordenado (pendientes primero, comprados al final): sin esto, marcar un
   // artículo lo salta al fondo de golpe, desplazando todo lo de debajo justo mientras se intenta
-  // llegar al botón de "Compra finalizada" -- se siente como si el scroll estuviera roto (ver
-  // CLAUDE.md). Con FLIP se desliza con una transición corta en vez de saltar, pero el artículo
+  // llegar al botón de "Compra finalizada" -- se siente como si el scroll estuviera roto.
+  // Con FLIP se desliza con una transición corta en vez de saltar, pero el artículo
   // SÍ se sigue moviendo al fondo al instante, como antes -- es solo el "cómo", no el "cuándo".
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const prevRectsRef = useRef<Map<string, DOMRect> | null>(null);

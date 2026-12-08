@@ -35,7 +35,7 @@ export interface UseSubViewHistoryResult {
  * (p. ej. tocar otra pestaña de la tab bar) con la sub-vista aún abierta, no hay forma segura de
  * "hacer pop" de la entrada sintética sin pelearse con esa navegación — la Web History API solo
  * puede tocar la entrada superior. Coste aceptado: un swipe-atrás extra en ese caso concreto y
- * poco común; nunca navega mal ni pierde datos. Ver CLAUDE.md.
+ * poco común; nunca navega mal ni pierde datos.
  */
 export function useSubViewHistory(active: boolean, onClose: () => void): UseSubViewHistoryResult {
   const onCloseRef = useRef(onClose);

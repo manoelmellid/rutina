@@ -89,7 +89,7 @@ export function describirAlcance(slots: SlotObjetivo[]): string {
  * `+PESO_URGENTE` más si además caduca pronto — así todo sigue pudiendo salir, pero lo que
  * conviene usar sale con más frecuencia. `PESO_URGENTE` pesa más que `PESO_DESPENSA` (evitar
  * desperdicio pesa más que "ya lo tengo"). 2026-09-15: sustituye al filtro duro anterior (dejaba
- * fuera el 100% de lo que no conectaba con la despensa — demasiado agresivo, ver CLAUDE.md).
+ * fuera el 100% de lo que no conectaba con la despensa — demasiado agresivo).
  */
 const PESO_DESPENSA = 2;
 const PESO_URGENTE = 5;

@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
 
 /**
  * Modal de confirmación centrado. Sin inputs de texto a propósito (los sheets con
- * campos pelean con el teclado de iOS — ver CLAUDE.md). Solo botones.
+ * campos pelean con el teclado de iOS). Solo botones.
  */
 export function ConfirmDialog({
   title,

@@ -45,7 +45,7 @@ function resumenSlot(comida: Comida | undefined, platoById: Map<string, Plato>):
  * VISIBLE_WEEKS visibles (`esAncla`, calculado en el render a partir de `topOffset` — no de
  * `minOffset`: es dinámico, sigue al scroll, no al principio fijo del array). Sin `esAncla`, un
  * rango de semanas que cae entero dentro de un mismo mes (sin pasar por ningún día 1) se queda sin
- * ninguna etiqueta visible — ver CLAUDE.md, ejemplo real reportado por el usuario con el rango
+ * ninguna etiqueta visible — ejemplo real reportado por el usuario con el rango
  * 7–27 de septiembre. NO se muestra en el último día del mes (se quitó ese tercer caso): como
  * ninguna semana está virtualizada, el último día de un mes y el día 1 del siguiente son celdas
  * adyacentes, así que mostrar ambas es redundante — el día 1 ya anuncia el cambio de mes.
@@ -114,7 +114,7 @@ export function MesScreen() {
   /**
    * Anima `scrollTop` desde su posición actual hasta `destino` con una curva de deceleración
    * (easeOutCubic), en vez de saltar de golpe. `behavior: 'smooth'` no se usa (comprobado que no
-   * funciona en el entorno de desarrollo, ver CLAUDE.md) — animación manual con
+   * funciona en el entorno de desarrollo) — animación manual con
    * `requestAnimationFrame`. Se usa tanto para el enganche al soltar el gesto como para el botón
    * "Hoy".
    */
@@ -371,7 +371,7 @@ export function MesScreen() {
     };
     // `.weeksScroll` solo existe en el DOM cuando `!loading` — sin `loading` en las deps, este
     // efecto se ejecuta una vez con `weeksScrollRef.current` todavía `null` y nunca vuelve a
-    // intentarlo (bug real ya visto una vez, ver CLAUDE.md). `semanas` NO va en las deps a
+    // intentarlo (bug real ya visto una vez). `semanas` NO va en las deps a
     // propósito (usa `semanasLengthRef` en su lugar): si el efecto se recreara en cada ampliación
     // de rango, habría una ventana entre el cleanup y el nuevo `addEventListener` en la que un
     // gesto en curso podría perderse — comprobado, causaba arrastres fantasma que no avanzaban.

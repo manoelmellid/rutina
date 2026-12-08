@@ -12,7 +12,8 @@ dist
 dist-ssr
 *.local
 
-# Internal notes for Claude Code — never publish
+# Local notes and tooling — never publish
+.claude/
 CLAUDE.md
 SEGUIMIENTO.md
 PENDIENTES.md
