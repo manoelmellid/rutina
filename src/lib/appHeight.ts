@@ -1,3 +1,11 @@
+/** Se lanza en `window` cuando la app cambia de alto de verdad. */
+export const ALTO_APLICADO = 'alto-aplicado';
+// Lo que tarda el teclado en subir. iOS avisa al empezar: si la app se encoge entonces, el fondo liso
+// llega a su sitio antes que el teclado.
+const ESPERA_TECLADO = 300;
+// Cuánto tiene que menguar la pantalla para dar por hecho que es el teclado.
+const ALTO_MINIMO_TECLADO = 150;
+
 /**
  * Track the real visible viewport height in a CSS var, so .page can size
  * itself from it instead of vh/dvh (unreliable across iOS versions/modes).
@@ -24,13 +32,42 @@
  * the rotated box correctly).
  */
 export function initAppHeight(): void {
+  let aplicado = 0;
+  let completo = 0;
+  let espera = 0;
+  const altoVisible = () => window.visualViewport?.height ?? window.innerHeight;
+
+  const aplicarAlto = () => {
+    espera = 0;
+    const alto = altoVisible();
+    if (alto === aplicado) return;
+    aplicado = alto;
+    completo = Math.max(completo, alto);
+
+    const raiz = document.documentElement;
+    raiz.style.setProperty('--app-height', `${alto}px`);
+    const campo = document.activeElement;
+    const teclado = completo - alto > ALTO_MINIMO_TECLADO && !!campo?.matches('input, textarea');
+    // El menú de abajo se quita a la vez que se encoge, cuando el teclado ya lo tapa.
+    raiz.toggleAttribute('data-teclado', teclado);
+    // Por si la casilla ha quedado detrás del teclado (las de `camposCentrados` se centran después).
+    if (teclado) campo?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    window.dispatchEvent(new Event(ALTO_APLICADO));
+  };
+
   const setHeight = () => {
     const vv = window.visualViewport;
-    const height = vv?.height ?? window.innerHeight;
     const width = vv?.width ?? window.innerWidth;
-    document.documentElement.style.setProperty('--app-height', `${height}px`);
     document.documentElement.style.setProperty('--app-width', `${width}px`);
     document.documentElement.style.setProperty('--app-offset-top', `${vv?.offsetTop ?? 0}px`);
+
+    // Al abrirse el teclado se encoge tarde; todo lo demás, al momento.
+    if (aplicado - altoVisible() > ALTO_MINIMO_TECLADO) {
+      espera ||= window.setTimeout(aplicarAlto, ESPERA_TECLADO);
+      return;
+    }
+    window.clearTimeout(espera);
+    aplicarAlto();
   };
 
   setHeight();

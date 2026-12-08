@@ -1,9 +1,10 @@
 import type { FocusEvent, TouchEvent } from 'react';
+import { ALTO_APLICADO } from './appHeight';
 
 const DURACION = 250;
 // Margen tras cada cambio de alto, y espera máxima si el alto no llega a cambiar (sin teclado).
 const ESPERA_AJUSTE = 50;
-const ESPERA_SIN_TECLADO = 450;
+const ESPERA_SIN_TECLADO = 800;
 // Cuánto tiene que menguar la pantalla para dar el teclado por abierto.
 const ALTO_MINIMO_TECLADO = 150;
 // Si el dedo se mueve más que esto, es un scroll y no un toque.
@@ -19,7 +20,7 @@ function esCampo(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaE
   return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
 }
 
-export function tecladoAbierto(): boolean {
+function tecladoAbierto(): boolean {
   const alto = window.visualViewport?.height ?? window.innerHeight;
   altoCompleto = Math.max(altoCompleto, alto);
   return altoCompleto - alto > ALTO_MINIMO_TECLADO;
@@ -64,7 +65,8 @@ function centrarCampo(campo: HTMLElement): void {
   const centrar = () => {
     const caja = zona.getBoundingClientRect();
     const barra = document.querySelector('nav')?.getBoundingClientRect();
-    const abajo = Math.min(caja.bottom, barra?.top ?? caja.bottom);
+    // Con el teclado abierto la barra está oculta y mide 0.
+    const abajo = Math.min(caja.bottom, barra?.height ? barra.top : caja.bottom);
     const { top, bottom } = campo.getBoundingClientRect();
     deslizar(zona, zona.scrollTop + (top + bottom) / 2 - (caja.top + abajo) / 2);
   };
@@ -77,13 +79,13 @@ function centrarCampo(campo: HTMLElement): void {
   // Con el teclado ya abierto (se pasa de una casilla a otra) no hay nada que esperar.
   programar(tecladoAbierto() ? 0 : ESPERA_SIN_TECLADO);
 
-  window.visualViewport?.addEventListener('resize', alRedimensionar);
+  window.addEventListener(ALTO_APLICADO, alRedimensionar);
   campo.addEventListener(
     'blur',
     () => {
       window.clearTimeout(temporizador);
       cancelAnimationFrame(animacion);
-      window.visualViewport?.removeEventListener('resize', alRedimensionar);
+      window.removeEventListener(ALTO_APLICADO, alRedimensionar);
     },
     { once: true },
   );

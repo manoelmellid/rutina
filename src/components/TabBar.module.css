@@ -16,6 +16,11 @@
   z-index: 10;
 }
 
+/* Con el teclado abierto, sin menú (ver lib/appHeight.ts). */
+:global(:root[data-teclado]) .tabBar {
+  display: none;
+}
+
 @media (prefers-color-scheme: dark) {
   .tabBar {
     background: rgba(28, 28, 30, 0.78);
