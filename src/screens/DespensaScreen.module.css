@@ -1,3 +1,50 @@
+/* Tres cuadros por fila. El hueco y los márgenes están justos para que "plan" y "caducado"
+   quepan en la misma línea. */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: var(--separacion);
+}
+
+.cuadro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  aspect-ratio: 1;
+  padding: 7px;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.nombre {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.avisos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.avisos.avisos > span {
+  margin: 0;
+  padding: 1px 4px;
+}
+
 .rowMain {
   display: flex;
   flex-direction: column;

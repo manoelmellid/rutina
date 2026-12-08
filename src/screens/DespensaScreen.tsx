@@ -4,13 +4,14 @@ import comunes from '../styles/comunes.module.css';
 import styles from './DespensaScreen.module.css';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useSubViewHistory } from '../lib/useSubViewHistory';
-import { IconPlus, IconAvanzar, IconCheck } from '../components/icons';
+import { IconPlus, IconCheck } from '../components/icons';
 import { formatCantidad, parseCantidad, UNIDAD_LABEL } from '../lib/units';
 import {
   agruparDespensa,
   diasHastaCaducar,
   esUrgente,
   etiquetaCaducidad,
+  etiquetaCaducidadCorta,
   etiquetaLote,
   ingredientesEnPlan,
   resumenLotes,
@@ -148,33 +149,30 @@ export function DespensaScreen() {
       {grupos.length === 0 ? (
         <p className={comunes.vacio}>La despensa está vacía. Añade tu primer producto con el botón +.</p>
       ) : (
-        <div className={comunes.grupo}>
+        <div className={styles.rejilla}>
           {grupos.map((grupo) => {
             const ing = ingMap.get(grupo.ingredienteId);
             const diasCaducidad = grupo.abierto ? diasHastaCaducar(grupo.abierto, ing, new Date()) : null;
+            const debe = grupo.abierto !== null && grupo.abierto.cantidad < 0;
             return (
               <button
                 key={grupo.ingredienteId}
                 type="button"
-                className={comunes.fila}
+                className={styles.cuadro}
                 onClick={() => setView({ mode: 'detail', ingredienteId: grupo.ingredienteId })}
               >
-                <span className={styles.rowMain}>
-                  <span>
-                    {ing?.nombre ?? '(eliminado)'}
-                    {enPlan.has(grupo.ingredienteId) && (
-                      <span className={comunes.pastillaAzul}>en el plan</span>
-                    )}
+                <span className={styles.nombre}>{ing?.nombre ?? '(eliminado)'}</span>
+                <span className={styles.pie}>
+                  <span className={styles.avisos}>
+                    {enPlan.has(grupo.ingredienteId) && <span className={comunes.pastillaAzul}>plan</span>}
                     {esUrgente(diasCaducidad) && (
-                      <span className={comunes.pastillaRoja}>{etiquetaCaducidad(diasCaducidad!)}</span>
-                    )}
-                    {grupo.abierto && grupo.abierto.cantidad < 0 && (
-                      <span className={comunes.pastillaRoja}>Debe</span>
+                      <span className={comunes.pastillaRoja}>{etiquetaCaducidadCorta(diasCaducidad!)}</span>
                     )}
                   </span>
-                  <span className={`${comunes.secundario} ${styles.segundaLinea}`}>{resumenLotes(grupo, ing)}</span>
+                  <span className={`${styles.segundaLinea} ${debe ? styles.deficitText : comunes.secundario}`}>
+                    {resumenLotes(grupo, ing)}
+                  </span>
                 </span>
-                <IconAvanzar className={comunes.flecha} />
               </button>
             );
           })}

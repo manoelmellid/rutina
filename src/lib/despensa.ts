@@ -115,6 +115,14 @@ export function etiquetaCaducidad(dias: number): string {
   return `Caduca en ${dias} días`;
 }
 
+/** La misma caducidad en una palabra, para los cuadros de la despensa. */
+export function etiquetaCaducidadCorta(dias: number): string {
+  if (dias < 0) return 'caducado';
+  if (dias === 0) return 'hoy';
+  if (dias === 1) return 'mañana';
+  return `${dias} días`;
+}
+
 export function esUrgente(dias: number | null): boolean {
   return dias !== null && dias <= UMBRAL_CADUCIDAD_DIAS;
 }
