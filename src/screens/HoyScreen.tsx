@@ -12,10 +12,9 @@ import {
   ventanaCompra,
   type EstadoCompra,
 } from '../lib/compra';
-import { diasDeVentana } from '../lib/generador';
+import { proximosDias } from '../lib/generador';
 import { dividirSesiones, nombreSesion } from '../lib/gymSesiones';
 import {
-  addDays,
   formatLongDayLabel,
   formatShortWeekday,
   parseISODate,
@@ -23,6 +22,7 @@ import {
   weekOffsetDe,
 } from '../lib/week';
 import {
+  comidaId,
   deleteItemCompra,
   getAllIngredientes,
   getAllPlatos,
@@ -79,6 +79,7 @@ export function HoyScreen() {
   const { modoCompleto } = useModo();
   const [ahora, setAhora] = useState(() => new Date());
   const [fechas, setFechas] = useState<string[]>([]);
+  const [enTramo, setEnTramo] = useState<Set<string>>(new Set());
   const [comidas, setComidas] = useState<Comida[]>([]);
   const [platos, setPlatos] = useState<Plato[]>([]);
   const [estado, setEstado] = useState<EstadoCompra | null>(null);
@@ -121,8 +122,7 @@ export function HoyScreen() {
           ? Promise.all([getListaCompra(), getDespensa(), getAllIngredientes(), sesionDeGym(ahora.getDay())])
           : null,
       ]);
-      // Hoy y los días siguientes, tantos en total como tenga el tramo del generador.
-      const dias = Array.from({ length: diasDeVentana(prefs) }, (_, i) => toISODate(addDays(ahora, i)));
+      const proximos = proximosDias(prefs, ahora, comidasVentana);
 
       if (compra) {
         const [itemsRaw, despensaAll, ingredientesAll, sesion] = compra;
@@ -142,7 +142,8 @@ export function HoyScreen() {
         setGym(sesion);
       }
 
-      setFechas(dias);
+      setFechas([toISODate(ahora), ...proximos.fechas]);
+      setEnTramo(proximos.enTramo);
       setComidas(comidasVentana);
       setPlatos(platosAll);
       setLoading(false);
@@ -229,10 +230,14 @@ export function HoyScreen() {
                   </span>
                   <span className={styles.dosComidas}>
                     {TIPOS.map(({ tipo }) => {
-                      const r = resumenComida(comidaDe(fecha, tipo), platoById);
+                      const comida = comidaDe(fecha, tipo);
+                      const r = resumenComida(comida, platoById);
+                      // Fuera del tramo y sin nada: la línea queda en blanco, sin "Sin asignar".
+                      const enBlanco =
+                        !enTramo.has(comidaId(fecha, tipo)) && !comida?.especial && !comida?.platoId;
                       return (
                         <span key={tipo} className={`${styles.recortado} ${r.clase}`}>
-                          {r.texto}
+                          {enBlanco ? '\u00a0' : r.texto}
                         </span>
                       );
                     })}

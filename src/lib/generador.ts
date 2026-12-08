@@ -59,9 +59,28 @@ export function slotsObjetivo(prefs: Preferencias, hoy: Date, lunesVista?: Date)
     .filter((s) => !(s.fecha === ultimo && s.tipo === 'cena' && prefs.alcanceTipoFin === 'comida'));
 }
 
-/** Cuántos días abarca el tramo de Ajustes, contando el primero y el último. */
-export function diasDeVentana(prefs: Preferencias): number {
-  return ((prefs.alcanceDiaFin - prefs.alcanceDiaInicio + 7) % 7) + 1;
+/**
+ * Lo que Hoy lista en "Próximos días": desde mañana hasta que acaba el tramo en curso (o el
+ * siguiente, si ya pasó). Los días de fuera del tramo solo salen si tienen algo puesto.
+ * `enTramo` son los ids de las comidas que caen dentro.
+ */
+export function proximosDias(prefs: Preferencias, hoy: Date, comidas: Comida[]) {
+  const slots = slotsObjetivo(prefs, hoy);
+  const enTramo = new Set(slots.map((s) => comidaId(s.fecha, s.tipo)));
+  const conAlgo = new Set(comidas.filter((c) => c.especial || c.platoId).map((c) => c.id));
+
+  // Con el tramo en marcha se miran también los días libres de después, hasta que empiece otro.
+  const libres = 6 - ((prefs.alcanceDiaFin - prefs.alcanceDiaInicio + 7) % 7);
+  const ultimo = slots[slots.length - 1].fecha;
+  const enMarcha = slots[0].fecha === toISODate(hoy);
+  const limite = enMarcha ? toISODate(addDays(parseISODate(ultimo), libres)) : ultimo;
+
+  const fechas = Array.from({ length: 6 }, (_, i) => toISODate(addDays(hoy, i + 1))).filter(
+    (fecha) =>
+      fecha <= limite &&
+      TIPOS.some((tipo) => enTramo.has(comidaId(fecha, tipo)) || conAlgo.has(comidaId(fecha, tipo))),
+  );
+  return { fechas, enTramo };
 }
 
 /** Slots de `slots` que todavía no tienen una `Comida` asignada (ni por el usuario ni por una generación previa). */
