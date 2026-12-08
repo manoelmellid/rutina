@@ -27,13 +27,14 @@ export function Layout() {
   const [topRightAction, setTopRightAction] = useState<TopBarAction | TopBarAction[] | null>(null);
   const [topLeftBack, setTopLeftBack] = useState<TopBarBack | null>(null);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
+  const [subtitle, setSubtitle] = useState<string | null>(null);
   const [cabeceraPropia, setCabeceraPropia] = useState(false);
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const title = customTitle ?? TITLES[location.pathname] ?? 'Rutina';
 
   const setTitle = useCallback((t: string | null) => setCustomTitle(t), []);
   const context = useMemo<LayoutContext>(
-    () => ({ setTopRightAction, setTopLeftBack, setTitle, setCabeceraPropia, headerSlot }),
+    () => ({ setTopRightAction, setTopLeftBack, setTitle, setSubtitle, setCabeceraPropia, headerSlot }),
     [setTopRightAction, setTopLeftBack, setTitle, headerSlot],
   );
 
@@ -53,6 +54,7 @@ export function Layout() {
     <div className={styles.page}>
       <TopBar
         title={title}
+        subtitle={subtitle}
         action={topRightAction}
         back={topLeftBack}
         slotRef={cabeceraPropia ? setHeaderSlot : undefined}

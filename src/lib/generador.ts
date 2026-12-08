@@ -59,6 +59,11 @@ export function slotsObjetivo(prefs: Preferencias, hoy: Date, lunesVista?: Date)
     .filter((s) => !(s.fecha === ultimo && s.tipo === 'cena' && prefs.alcanceTipoFin === 'comida'));
 }
 
+/** Cuántos días abarca el tramo de Ajustes, contando el primero y el último. */
+export function diasDeVentana(prefs: Preferencias): number {
+  return ((prefs.alcanceDiaFin - prefs.alcanceDiaInicio + 7) % 7) + 1;
+}
+
 /** Slots de `slots` que todavía no tienen una `Comida` asignada (ni por el usuario ni por una generación previa). */
 export function huecosVacios(slots: SlotObjetivo[], comidas: Comida[]): SlotObjetivo[] {
   const comidaByKey = new Map(comidas.map((c) => [c.id, c]));

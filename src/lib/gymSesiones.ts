@@ -38,6 +38,13 @@ export interface SesionesGym {
   generales: string;
 }
 
+/** "Martes — Empuje" → "Empuje". Vacío si el título es solo el día. */
+export function nombreSesion(titulo: string): string {
+  return titulo
+    .replace(/\b(domingo|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado)\b/i, '')
+    .replace(/^[\s—–\-:·|,]+|[\s—–\-:·|,]+$/g, '');
+}
+
 export function dividirSesiones(md: string): SesionesGym {
   const bloques: { dia: number | null; titulo: string; lineas: string[] }[] = [{ dia: null, titulo: '', lineas: [] }];
   let enValla = false;

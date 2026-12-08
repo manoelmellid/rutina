@@ -17,13 +17,14 @@ export interface TopBarBack {
 
 interface TopBarProps {
   title: string;
+  subtitle?: string | null;
   action: TopBarAction | TopBarAction[] | null;
   back?: TopBarBack | null;
   /** Si llega, la cabecera es de la pantalla: solo se pinta el contenedor donde ella la monta. */
   slotRef?: (el: HTMLElement | null) => void;
 }
 
-export function TopBar({ title, action, back, slotRef }: TopBarProps) {
+export function TopBar({ title, subtitle, action, back, slotRef }: TopBarProps) {
   if (slotRef) return <header className={styles.topBar} ref={slotRef} />;
   const actions = action ? (Array.isArray(action) ? action : [action]) : [];
   // Solo se reserva el hueco de la etiqueta si algún botón la enseña; si no, el icono queda
@@ -38,7 +39,10 @@ export function TopBar({ title, action, back, slotRef }: TopBarProps) {
             <IconVolver />
           </button>
         )}
-        <h1 className={back ? `${styles.title} ${styles.compacto}` : styles.title}>{title}</h1>
+        <div className={styles.titulos}>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          <h1 className={back ? `${styles.title} ${styles.compacto}` : styles.title}>{title}</h1>
+        </div>
         {actions.length > 0 && (
           <div className={styles.actions}>
             {actions.map((a) => (

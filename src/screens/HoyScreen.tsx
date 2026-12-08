@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import styles from './HoyScreen.module.css';
-import { IconAjustes } from '../components/icons';
+import { IconAjustes, IconAvanzar, IconCompra, IconGym } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
 import { useModo } from '../lib/modo';
 import {
@@ -11,14 +11,25 @@ import {
   ventanaCompra,
   type EstadoCompra,
 } from '../lib/compra';
-import { toISODate } from '../lib/week';
+import { diasDeVentana } from '../lib/generador';
+import { dividirSesiones, nombreSesion } from '../lib/gymSesiones';
+import {
+  addDays,
+  formatLongDayLabel,
+  formatShortWeekday,
+  parseISODate,
+  toISODate,
+  weekOffsetDe,
+} from '../lib/week';
 import {
   deleteItemCompra,
   getAllIngredientes,
   getAllPlatos,
   getComidasEnRango,
   getDespensa,
+  getGymDoc,
   getListaCompra,
+  getPreferencias,
   saveItemCompra,
   type Comida,
   type Plato,
@@ -29,6 +40,16 @@ const TIPOS: { tipo: TipoComida; label: string }[] = [
   { tipo: 'comida', label: 'Comida' },
   { tipo: 'cena', label: 'Cena' },
 ];
+
+/** Nombre de la sesión de Gym de ese día, "Descanso", o null si no hay rutina con días. */
+async function sesionDeGym(dia: number): Promise<string | null> {
+  const doc = await getGymDoc();
+  if (!doc) return null;
+  const { porDia } = dividirSesiones(doc.contenido);
+  if (porDia.size === 0) return null;
+  const sesion = porDia.get(dia);
+  return sesion ? nombreSesion(sesion.titulo) || 'Sesión' : 'Descanso';
+}
 
 interface ResumenComida {
   texto: string;
@@ -52,12 +73,15 @@ function resumenComida(comida: Comida | undefined, platoById: Map<string, Plato>
 }
 
 export function HoyScreen() {
-  const { setTopRightAction } = useOutletContext<LayoutContext>();
+  const { setTopRightAction, setSubtitle } = useOutletContext<LayoutContext>();
   const navigate = useNavigate();
   const { modoCompleto } = useModo();
-  const [comidasHoy, setComidasHoy] = useState<Comida[]>([]);
+  const [ahora, setAhora] = useState(() => new Date());
+  const [fechas, setFechas] = useState<string[]>([]);
+  const [comidas, setComidas] = useState<Comida[]>([]);
   const [platos, setPlatos] = useState<Plato[]>([]);
   const [estado, setEstado] = useState<EstadoCompra | null>(null);
+  const [gym, setGym] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,84 +94,155 @@ export function HoyScreen() {
   }, [setTopRightAction, navigate]);
 
   useEffect(() => {
+    setSubtitle(formatLongDayLabel(ahora));
+    return () => setSubtitle(null);
+  }, [ahora, setSubtitle]);
+
+  // Si la app se queda abierta de un día para otro, "hoy" se actualiza al volver a primer plano.
+  useEffect(() => {
+    const actualizar = () => {
+      if (document.visibilityState === 'visible') setAhora(new Date());
+    };
+    document.addEventListener('visibilitychange', actualizar);
+    return () => document.removeEventListener('visibilitychange', actualizar);
+  }, []);
+
+  useEffect(() => {
     async function cargar() {
-      const hoy = new Date();
-      const hoyISO = toISODate(hoy);
-      if (!modoCompleto) {
-        const [comidas, platosAll] = await Promise.all([
-          getComidasEnRango(hoyISO, hoyISO),
-          getAllPlatos(),
-        ]);
-        setComidasHoy(comidas);
-        setPlatos(platosAll);
-        setLoading(false);
-        return;
-      }
-      const ventana = ventanaCompra(hoy);
-      const [itemsRaw, comidasVentana, platosAll, despensaAll, ingredientesAll] = await Promise.all([
-        getListaCompra(),
-        getComidasEnRango(ventana.desde, ventana.hasta),
+      // Hoy y los días siguientes, tantos en total como tenga el tramo del generador.
+      const total = diasDeVentana(await getPreferencias());
+      const dias = Array.from({ length: total }, (_, i) => toISODate(addDays(ahora, i)));
+      const [comidasDias, platosAll] = await Promise.all([
+        getComidasEnRango(dias[0], dias[dias.length - 1]),
         getAllPlatos(),
-        getDespensa(),
-        getAllIngredientes(),
       ]);
-      const resultado = reconciliarListaCompra({
-        items: itemsRaw,
-        comidas: comidasVentana,
-        platos: platosAll,
-        despensa: despensaAll,
-        ingredientes: ingredientesAll,
-      });
-      await Promise.all([
-        ...resultado.aGuardar.map((i) => saveItemCompra(i)),
-        ...resultado.aBorrar.map((id) => deleteItemCompra(id)),
-      ]);
-      const comidasPorId = new Map(comidasVentana.map((c) => [c.id, c]));
-      setComidasHoy(comidasVentana.filter((c) => c.fecha === hoyISO));
+
+      if (modoCompleto) {
+        const ventana = ventanaCompra(ahora);
+        const [itemsRaw, comidasVentana, despensaAll, ingredientesAll, sesion] = await Promise.all([
+          getListaCompra(),
+          getComidasEnRango(ventana.desde, ventana.hasta),
+          getDespensa(),
+          getAllIngredientes(),
+          sesionDeGym(ahora.getDay()),
+        ]);
+        const resultado = reconciliarListaCompra({
+          items: itemsRaw,
+          comidas: comidasVentana,
+          platos: platosAll,
+          despensa: despensaAll,
+          ingredientes: ingredientesAll,
+        });
+        await Promise.all([
+          ...resultado.aGuardar.map((i) => saveItemCompra(i)),
+          ...resultado.aBorrar.map((id) => deleteItemCompra(id)),
+        ]);
+        const comidasPorId = new Map(comidasVentana.map((c) => [c.id, c]));
+        setEstado(estadoCompra(resultado.items, comidasPorId, ahora));
+        setGym(sesion);
+      }
+
+      setFechas(dias);
+      setComidas(comidasDias);
       setPlatos(platosAll);
-      setEstado(estadoCompra(resultado.items, comidasPorId, hoy));
       setLoading(false);
     }
     cargar();
-  }, [modoCompleto]);
+  }, [modoCompleto, ahora]);
 
   const platoById = useMemo(() => new Map(platos.map((p) => [p.id, p])), [platos]);
 
-  function irAComidas() {
-    navigate('/comidas', { state: { fecha: toISODate(new Date()) } });
-  }
-
   if (loading) return null;
 
+  const [hoy, ...siguientes] = fechas;
+  const comidaDe = (fecha: string, tipo: TipoComida) => comidas.find((c) => c.fecha === fecha && c.tipo === tipo);
+
+  function irAComidas(fecha: string) {
+    navigate('/comidas', { state: { fecha, weekOffset: weekOffsetDe(parseISODate(fecha), new Date()) } });
+  }
+
+  // Con plato, abre su receta; si no hay receta que abrir, va a Comidas.
+  function abrirHoy(comida: Comida | undefined) {
+    const platoId = !comida?.especial ? comida?.platoId : null;
+    if (platoId && platoById.has(platoId)) {
+      navigate('/comidas/platos', { state: { platoId, desde: 'Hoy' } });
+    } else {
+      irAComidas(hoy);
+    }
+  }
+
+  const pendientes = estado?.pendientes ?? 0;
   const urgente = estado ? esCompraUrgente(estado) : false;
-  const compraClase = estado && estado.pendientes === 0 ? styles.compraAlDia : urgente ? styles.compraUrgente : styles.compraMargen;
-  const compraTexto =
-    !estado || estado.pendientes === 0
-      ? 'Estás al día con la compra.'
-      : urgente
-        ? 'Te falta ir a la compra en los próximos días.'
-        : 'Puedes esperar unos días para ir a la compra.';
 
   return (
     <div>
-      <div className={styles.card}>
+      <div className={styles.grupo}>
         {TIPOS.map(({ tipo, label }) => {
-          const comida = comidasHoy.find((c) => c.tipo === tipo);
+          const comida = comidaDe(hoy, tipo);
           const r = resumenComida(comida, platoById);
           return (
-            <button key={tipo} type="button" className={styles.row} onClick={irAComidas}>
-              <span className={styles.tipo}>{label}</span>
-              <span className={`${styles.valor} ${r.clase}`}>{r.texto}</span>
+            <button key={tipo} type="button" className={`${styles.fila} ${styles.filaHoy}`} onClick={() => abrirHoy(comida)}>
+              <span className={styles.info}>
+                <span className={styles.etiqueta}>{label}</span>
+                <span className={`${styles.platoHoy} ${r.clase}`}>{r.texto}</span>
+              </span>
+              <IconAvanzar className={styles.flecha} />
             </button>
           );
         })}
       </div>
 
       {modoCompleto && (
-        <div className={`${styles.card} ${styles.compraCard}`}>
-          <p className={styles.compraLabel}>Compra</p>
-          <p className={`${styles.compraTexto} ${compraClase}`}>{compraTexto}</p>
+        <div className={styles.baldosas}>
+          <button type="button" className={styles.baldosa} onClick={() => navigate('/compra')}>
+            <span className={styles.baldosaTitulo}>
+              <IconCompra />
+              Compra
+            </span>
+            <span className={`${styles.baldosaValor} ${pendientes === 0 ? styles.alDia : urgente ? styles.urgente : ''}`}>
+              {pendientes === 0 ? 'Al día' : pendientes === 1 ? '1 cosa' : `${pendientes} cosas`}
+            </span>
+          </button>
+          {gym && (
+            <button type="button" className={styles.baldosa} onClick={() => navigate('/gym')}>
+              <span className={styles.baldosaTitulo}>
+                <IconGym />
+                Gym
+              </span>
+              <span className={styles.baldosaValor}>{gym}</span>
+            </button>
+          )}
         </div>
+      )}
+
+      {siguientes.length > 0 && (
+        <>
+          <p className={styles.seccion}>Próximos días</p>
+          <div className={styles.grupo}>
+            {siguientes.map((fecha) => {
+              const d = parseISODate(fecha);
+              return (
+                <button key={fecha} type="button" className={styles.fila} onClick={() => irAComidas(fecha)}>
+                  <span className={styles.fecha}>
+                    <span className={styles.diaSemana}>{formatShortWeekday(d)}</span>
+                    <span className={styles.diaNumero}>{d.getDate()}</span>
+                  </span>
+                  <span className={styles.dosComidas}>
+                    {TIPOS.map(({ tipo }) => {
+                      const r = resumenComida(comidaDe(fecha, tipo), platoById);
+                      return (
+                        <span key={tipo} className={`${styles.recortado} ${r.clase}`}>
+                          {r.texto}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <IconAvanzar className={styles.flecha} />
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

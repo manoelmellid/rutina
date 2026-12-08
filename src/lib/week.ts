@@ -44,6 +44,24 @@ export function formatMonthLabel(d: Date): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+const LONG_DAY_FORMATTER = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const SHORT_WEEKDAY_FORMATTER = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+
+/** "martes 8 de diciembre". */
+export function formatLongDayLabel(d: Date): string {
+  return LONG_DAY_FORMATTER.format(d).replace(',', '');
+}
+
+/** "mié". */
+export function formatShortWeekday(d: Date): string {
+  return SHORT_WEEKDAY_FORMATTER.format(d);
+}
+
+/** Semanas entre la de `hoy` y la de `d` (el `weekOffset` de Comidas). */
+export function weekOffsetDe(d: Date, hoy: Date): number {
+  return Math.round((startOfWeek(d).getTime() - startOfWeek(hoy).getTime()) / (7 * 86_400_000));
+}
+
 /** Parses a 'YYYY-MM-DD' string as a local date (avoids UTC-parsing day-shift bugs). */
 export function parseISODate(fecha: string): Date {
   const [y, m, d] = fecha.split('-').map(Number);

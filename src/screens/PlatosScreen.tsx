@@ -42,6 +42,7 @@ export function PlatosScreen() {
   // lista. Atrás (botón o swipe), guardar o borrar salen de Platos hacia donde se vino, nunca a la
   // lista de platos. Solo se evalúa al montar; si se sale de la receta ya no hay nada que mostrar.
   const entradaDirecta = useRef(platoIdInicial !== null).current;
+  const origen = (location.state as { desde?: string } | null)?.desde ?? 'Comidas';
   // Un plato recién creado con "+" vive solo aquí hasta que se pulsa "Guardar cambios" — no se
   // escribe en IndexedDB al crearlo (a diferencia de antes), así que "atrás" sin guardar no deja
   // rastro y no hace falta revertir nada.
@@ -95,7 +96,7 @@ export function PlatosScreen() {
     if (selectedPlato) {
       setTitle(draftPlato ? 'Nuevo plato' : selectedPlato.nombre);
       setTopLeftBack({
-        label: entradaDirecta ? 'Comidas' : 'Platos',
+        label: entradaDirecta ? origen : 'Platos',
         onClick: entradaDirecta ? salirAOrigen : closeDetail,
       });
       setTopRightAction(null);
@@ -110,7 +111,7 @@ export function PlatosScreen() {
       setTopLeftBack(null);
       setTopRightAction(null);
     };
-  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail, entradaDirecta, modoCompleto]);
+  }, [selectedPlato, draftPlato, setTitle, setTopLeftBack, setTopRightAction, navigate, closeDetail, entradaDirecta, origen, modoCompleto]);
 
   const filtered = useMemo(() => {
     const sorted = [...platos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

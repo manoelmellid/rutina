@@ -1,45 +1,166 @@
-.card {
+.grupo {
   background: var(--color-card);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 24px;
 }
 
-.row {
+/* Separador entre filas, sangrado como en iOS. */
+.grupo > * + * {
+  position: relative;
+}
+
+.grupo > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 0.5px solid var(--color-border);
+}
+
+.fila {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  gap: 12px;
-  padding: 14px 16px;
-  border-top: 0.5px solid var(--color-border);
+  min-height: 50px;
+  padding: 10px 16px;
+  font-size: 17px;
+  color: var(--color-text);
   text-align: left;
 }
 
-.row:first-child {
-  border-top: none;
+.filaHoy {
+  min-height: 72px;
 }
 
-.tipo {
-  font-size: 15px;
-  color: var(--color-text-secondary);
-  min-width: 76px;
-  flex-shrink: 0;
-}
-
-.valor {
-  font-size: 16px;
-  font-weight: 500;
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
-  text-align: right;
+  min-width: 0;
+}
+
+.etiqueta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.platoHoy {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.flecha {
+  flex-shrink: 0;
+  width: auto;
+  height: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Compra y Gym (modo completo): lado a lado, pegadas a la comida de hoy. */
+.baldosas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: -12px 0 24px;
+}
+
+.baldosa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.baldosaTitulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.baldosaTitulo svg {
+  width: 18px;
+  height: 16px;
+  color: var(--color-accent);
+}
+
+.baldosaValor {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.alDia {
+  color: var(--color-success);
+}
+
+.urgente {
+  color: var(--color-danger);
+}
+
+.seccion {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 16px 8px;
+}
+
+.fecha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 34px;
+}
+
+.diaSemana {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.diaNumero {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.dosComidas {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.recortado {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .valorVacio {
   color: var(--color-text-secondary);
+  font-style: italic;
   font-weight: 400;
 }
 
@@ -48,35 +169,5 @@
 }
 
 .valorEliminado {
-  color: var(--color-danger);
-}
-
-.compraCard {
-  padding: 14px 16px;
-}
-
-.compraLabel {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin-bottom: 4px;
-}
-
-.compraTexto {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.compraAlDia {
-  color: var(--color-text);
-}
-
-.compraMargen {
-  color: var(--color-text-secondary);
-}
-
-.compraUrgente {
   color: var(--color-danger);
 }
