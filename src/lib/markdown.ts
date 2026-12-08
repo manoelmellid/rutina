@@ -8,6 +8,11 @@ import DOMPurify from 'dompurify';
 const RUTA_IMAGENES = '/gym/';
 const RUTA_ABSOLUTA_RE = /^([a-z][a-z0-9+.-]*:|\/|#)/i;
 
+/** Dirección con la que se pide una imagen escrita en un `.md`. */
+export function rutaImagen(src: string): string {
+  return RUTA_ABSOLUTA_RE.test(src) ? src : RUTA_IMAGENES + src.replace(/^(\.\/)+/, '');
+}
+
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (node.tagName === 'A' && node.hasAttribute('href')) {
     // Un enlace relativo a otro archivo (`registro_gimnasio.md`) no lleva a ningún sitio dentro
@@ -22,7 +27,7 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (node.tagName === 'IMG') {
     const src = node.getAttribute('src');
     if (src && !RUTA_ABSOLUTA_RE.test(src)) {
-      node.setAttribute('src', RUTA_IMAGENES + src.replace(/^(\.\/)+/, ''));
+      node.setAttribute('src', rutaImagen(src));
       // Los GIFs de la app miden 180×180: reservar el hueco evita que el texto salte al cargarlos.
       if (/\.gif$/i.test(src) && !node.hasAttribute('width') && !node.hasAttribute('height')) {
         node.setAttribute('width', '180');

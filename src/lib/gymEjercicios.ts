@@ -1,18 +1,25 @@
 // Divide el markdown de una sesión (ver gymSesiones.ts) en ejercicios (`###`) y saca de cada uno
-// lo que la pantalla necesita: nombre, nº de series, peso de partida y los apartados plegables.
+// lo que la pantalla necesita: nombre, foto, ajuste, nº de series, peso de partida y los apartados
+// plegables.
 //
 // Formato esperado:
 //   ### Ejercicio 1 · Press de pecho
 //   ![…](imagenes/….gif)
 //   **3 x 8-10** &emsp;·&emsp; **39 kg** &emsp;·&emsp; **Descanso 90 s**
+//   **Ajuste:** Asiento 4        (opcional)
 //   **Ejecución**
 //   1. …
 //   **Notas**
 //   - …
 
 export interface EjercicioSesion {
+  /** Clave de lo registrado: el título, numerado si se repite en la sesión. */
   nombre: string;
-  /** Markdown visible siempre, encima de la ficha: título y GIF. */
+  titulo: string;
+  imagen: { src: string; alt: string } | null;
+  /** Ajuste de la máquina ('' = ninguno). */
+  ajuste: string;
+  /** Markdown encima de la ficha, sin el título, la foto ni el ajuste. */
   cabecera: string;
   /** Trozos de la línea de series/peso/descanso, en markdown (vacío = no hay línea reconocible). */
   ficha: string[];
@@ -36,6 +43,9 @@ const EJERCICIO_RE = /^ {0,3}###\s+(.*)$/;
 const VALLA_RE = /^ {0,3}(```|~~~)/;
 const APARTADO_RE = /^\*\*\s*(ejecuci[oó]n|notas)\s*:?\s*\*\*\s*:?\s*$/i;
 const PREFIJO_RE = /^ejercicio\s+\d+\s*[·.:\-–—]\s*/i;
+const IMAGEN_RE = /^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?\s*\)$/;
+// "**Ajuste:** Asiento 4" o "**Ajuste: Asiento 4**".
+const AJUSTE_RES = [/^\*\*\s*ajustes?\s*:?\s*\*\*\s*:?\s*(.+)$/i, /^\*\*\s*ajustes?\s*:\s*([^*]+)\*\*$/i];
 
 /** Quita los separadores `---` y huecos del final (en el .md separan sesiones). */
 function recortar(lineas: string[]): string {
@@ -89,9 +99,30 @@ function leerEjercicio(titulo: string, lineas: string[]): EjercicioSesion {
     }
     partes[actual].push(linea);
   }
-  const cabecera = recortar(partes.cabecera);
+  let imagen: EjercicioSesion['imagen'] = null;
+  let ajuste = '';
+  // La primera línea es el propio `###`.
+  const resto = partes.cabecera.slice(1).filter((linea) => {
+    const texto = linea.trim();
+    const foto = imagen ? null : IMAGEN_RE.exec(texto);
+    if (foto) {
+      imagen = { alt: foto[1], src: foto[2] };
+      return false;
+    }
+    const marcado = AJUSTE_RES.map((re) => re.exec(texto)).find(Boolean);
+    if (marcado) {
+      ajuste = marcado[1].replace(/\*\*/g, '').trim();
+      return false;
+    }
+    return true;
+  });
+  const cabecera = recortar(resto);
+  const nombre = titulo.replace(PREFIJO_RE, '').trim();
   return {
-    nombre: titulo.replace(PREFIJO_RE, '').trim(),
+    nombre,
+    titulo: nombre,
+    imagen,
+    ajuste,
     ...separarFicha(cabecera),
     ejecucion: recortar(partes.ejecucion),
     notas: recortar(partes.notas),

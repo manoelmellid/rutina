@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MarkdownView } from '../../components/MarkdownView';
 import {
   deleteBorrador,
@@ -11,6 +12,7 @@ import {
 import { camposCentrados } from '../../lib/centrarCampo';
 import { dividirEjercicios, type EjercicioSesion } from '../../lib/gymEjercicios';
 import {
+  completo,
   construirEjercicios,
   estadoInicial,
   fechaCorta,
@@ -82,6 +84,29 @@ export function RegistroSesion({
     );
   }
 
+  // Al entrar queda abierto el primer ejercicio sin terminar.
+  const [abiertos, setAbiertos] = useState<ReadonlySet<string>>(() => {
+    const primero = sesion.ejercicios.find((ej) => ej.series !== null && !completo(ej, estadoDe(ej)));
+    return new Set(primero ? [primero.nombre] : []);
+  });
+
+  function alternar(nombre: string) {
+    setAbiertos((prev) => {
+      const nuevos = new Set(prev);
+      if (!nuevos.delete(nombre)) nuevos.add(nombre);
+      return nuevos;
+    });
+  }
+
+  /** Pliega los demás al escribir en uno, compensando el scroll para que la casilla no salte. */
+  function dejarSolo(nombre: string, casilla: HTMLElement) {
+    if ([...abiertos].every((n) => n === nombre)) return;
+    const zona = casilla.closest<HTMLElement>('.app-content-scroll');
+    const antes = casilla.getBoundingClientRect().top;
+    flushSync(() => setAbiertos(new Set([nombre])));
+    if (zona) zona.scrollTop += casilla.getBoundingClientRect().top - antes;
+  }
+
   function cambiar(nombre: string, estado: EjercicioBorrador) {
     const base = borradorRef.current ?? { id: String(dia), fecha, ejercicios: {} };
     const nuevo = { ...base, ejercicios: { ...base.ejercicios, [nombre]: estado } };
@@ -138,6 +163,9 @@ export function RegistroSesion({
             estado={estadoDe(ej)}
             ultima={anterior && `Última (${fechaCorta(anterior.fecha)}): ${resumenSeries(anterior.ejercicio)}`}
             onCambio={(estado) => cambiar(ej.nombre, estado)}
+            abierto={abiertos.has(ej.nombre)}
+            onAlternar={() => alternar(ej.nombre)}
+            onTocarCasilla={(casilla) => dejarSolo(ej.nombre, casilla)}
           />
         );
       })}

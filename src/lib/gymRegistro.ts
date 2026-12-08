@@ -93,11 +93,34 @@ export function ultimaVez(
   return candidatos.find((c) => c.dia === dia) ?? candidatos[0] ?? null;
 }
 
-export function resumenSeries(ej: EjercicioRegistrado): string {
+export function resumenSeries(ej: Pick<EjercicioRegistrado, 'unidad' | 'series'>): string {
   const sufijo = ej.unidad === 's' ? ' s' : '';
   return ej.series
     .map((s) => (s.peso === null ? `${s.reps}${sufijo}` : `${textoNumero(s.peso)}×${s.reps}${sufijo}`))
     .join(' · ');
+}
+
+/** Todas las series que marca la rutina tienen repeticiones. */
+export function completo(ej: EjercicioSesion, estado: EjercicioBorrador): boolean {
+  const planeadas = ej.series ?? 0;
+  return planeadas > 0 && seriesValidas(estado.filas.slice(0, planeadas)).length === planeadas;
+}
+
+/** Segunda línea del ejercicio plegado: lo apuntado ("39 kg × 10 · 10 · 9") o, si no hay, lo previsto. */
+export function resumenPlegado(ej: EjercicioSesion, estado: EjercicioBorrador): string {
+  const series = seriesValidas(estado.filas);
+  if (series.length) {
+    const peso = series[0].peso;
+    if (!series.every((s) => s.peso === peso)) return resumenSeries({ unidad: ej.unidad, series });
+    const reps = series.map((s) => s.reps).join(' · ') + (ej.unidad === 's' ? ' s' : '');
+    return peso === null ? reps : `${textoNumero(peso)} kg × ${reps}`;
+  }
+  const previsto = ej.ficha
+    .map((t) => t.replace(/\*\*/g, '').trim())
+    .filter((t) => !/^descanso/i.test(t))
+    .join(' · ')
+    .replace(/(\d)\s+x\s+/i, '$1 × ');
+  return previsto || `${ej.series} series`;
 }
 
 /** "Borrar historial": todo menos el último entreno de cada sesión. */
