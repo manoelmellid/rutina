@@ -4,6 +4,7 @@ import styles from './IngredienteDetail.module.css';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { formatCantidad, parseCantidad } from '../../lib/units';
 import { hayCoincidencia } from '../../lib/nombres';
+import { camposCentrados } from '../../lib/centrarCampo';
 import type { Ingrediente, Unidad } from '../../lib/db';
 
 interface IngredienteDetailProps {
@@ -103,6 +104,7 @@ export function IngredienteDetail({
       <p className={comunes.tituloCampo}>Tamaño del paquete</p>
       <div className={styles.paqueteRow}>
         <input
+          {...camposCentrados}
           className={styles.paqueteInput}
           placeholder={unidad === 'ud' ? 'ej. 12' : unidad === 'ml' ? 'ej. 1 l' : 'ej. 400 g'}
           value={paqueteInput}
@@ -130,6 +132,7 @@ export function IngredienteDetail({
 
       <p className={comunes.tituloCampo}>Días que dura abierto (opcional)</p>
       <input
+        {...camposCentrados}
         className={styles.diasInput}
         type="number"
         inputMode="numeric"

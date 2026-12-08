@@ -9,9 +9,15 @@ const ALTO_MINIMO_TECLADO = 150;
 // Si el dedo se mueve más que esto, es un scroll y no un toque.
 const MARGEN_TOQUE = 10;
 
-let altoCompleto = 0;
+// Se toma al arrancar, sin teclado: así acierta aunque la primera casilla centrada se toque con
+// el teclado ya abierto desde otra.
+let altoCompleto = window.visualViewport?.height ?? window.innerHeight;
 let animacion = 0;
 let inicioToque = { x: 0, y: 0 };
+
+function esCampo(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement {
+  return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+}
 
 function tecladoAbierto(): boolean {
   const alto = window.visualViewport?.height ?? window.innerHeight;
@@ -91,15 +97,20 @@ export const camposCentrados = {
   },
   onTouchEnd(e: TouchEvent) {
     const campo = e.target;
-    if (!(campo instanceof HTMLInputElement) || campo === document.activeElement) return;
+    if (!esCampo(campo) || campo === document.activeElement) return;
     const { clientX, clientY } = e.changedTouches[0];
     if (Math.hypot(clientX - inicioToque.x, clientY - inicioToque.y) > MARGEN_TOQUE) return;
     e.preventDefault();
     frenarSaltoDeSafari(campo);
     campo.focus({ preventScroll: true });
+    // Al enfocar así, el cursor no va donde se ha tocado: en un texto largo, se sigue por el final.
+    if (campo instanceof HTMLTextAreaElement) {
+      campo.setSelectionRange(campo.value.length, campo.value.length);
+      campo.scrollTop = campo.scrollHeight;
+    }
   },
   onFocus(e: FocusEvent) {
-    if (!(e.target instanceof HTMLInputElement)) return;
+    if (!esCampo(e.target)) return;
     frenarSaltoDeSafari(e.target);
     centrarCampo(e.target);
   },

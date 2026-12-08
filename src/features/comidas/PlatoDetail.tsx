@@ -7,6 +7,7 @@ import { SegmentedControl } from '../../components/SegmentedControl';
 import { CategoriaPicker } from './CategoriaPicker';
 import { parseCantidad, UNIDAD_LABEL } from '../../lib/units';
 import { hayCoincidencia } from '../../lib/nombres';
+import { camposCentrados } from '../../lib/centrarCampo';
 import type { Categoria, Ingrediente, Plato, PlatoIngrediente, PlatoTipo, Unidad } from '../../lib/db';
 
 interface PlatoDetailProps {
@@ -225,6 +226,7 @@ export function PlatoDetail({
       )}
 
       <input
+        {...camposCentrados}
         className={comunes.buscador}
         placeholder="Añadir ingrediente…"
         value={addQuery}
@@ -304,6 +306,7 @@ export function PlatoDetail({
 
       <p className={comunes.tituloCampo}>Elaboración</p>
       <textarea
+        {...camposCentrados}
         className={styles.notas}
         placeholder="Pasos, notas…"
         value={notas}
