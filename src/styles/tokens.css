@@ -15,6 +15,8 @@
   --radius-control: 12px;
 
   --tab-bar-height: 50px;
+  /* Aire al final de las pantallas para que lo último quede por encima del menú inferior. */
+  --hueco-inferior: calc(var(--tab-bar-height) + 6px + 24px);
   --safe-top: env(safe-area-inset-top, 0px);
   /* 1px si el icono se añadió con la barra de estado translúcida (la app queda bajo la hora, e
      iOS 27 difumina lo pegado a ella); 0px si se añadió con la barra normal. Para esos iconos
