@@ -36,13 +36,17 @@ function escribir(texto: string): void {
   if (salida) salida.textContent = texto;
 }
 
+// Con colores o contornos puestos el panel se esconde para poder hacer la captura entera;
+// mantener 2 segundos en la cabecera lo vuelve a enseñar.
+function ocultar(): void {
+  if (panel) panel.style.display = 'none';
+}
+
 function colores(): void {
   const css = CAPAS.map(([sel, color]) => `${sel} { background: ${color} !important; }`).join('\n');
-  escribir(
-    estilo('dev-colores', css)
-      ? CAPAS.map(([sel, , nombre]) => `${nombre}: ${sel}`).join('\n')
-      : 'Colores quitados',
-  );
+  const puestos = estilo('dev-colores', css);
+  escribir(puestos ? CAPAS.map(([sel, , nombre]) => `${nombre}: ${sel}`).join('\n') : 'Colores quitados');
+  if (puestos) ocultar();
 }
 
 function contornos(): void {
@@ -51,6 +55,7 @@ function contornos(): void {
     `*:not(#${ID}, #${ID} *) { outline: 1px solid rgba(255, 0, 0, 0.6) !important; outline-offset: -1px; }`,
   );
   escribir(puesto ? 'Contornos puestos' : 'Contornos quitados');
+  if (puesto) ocultar();
 }
 
 function nombre(el: Element): string {
@@ -208,8 +213,9 @@ function abrir(): void {
 }
 
 function alternar(): void {
-  if (panel) cerrar();
-  else abrir();
+  if (!panel) abrir();
+  else if (panel.style.display === 'none') panel.style.display = '';
+  else cerrar();
 }
 
 // Con la lupa puesta, los toques fuera del panel no llegan a la app.
@@ -277,23 +283,31 @@ function avisar(): void {
     const rango = document.createRange();
     rango.selectNodeContents(titulo);
     const t = rango.getBoundingClientRect();
-    alto = Math.min(Math.max(t.height * 0.8, 14), 26);
+    alto = Math.min(Math.max(t.height * 0.55, 10), 18);
     izq = t.right + 6;
     arriba = t.top + (t.height - alto) / 2;
   } else {
     // Cabecera propia (Gym): a la derecha de la cabecera.
     const c = cabecera.getBoundingClientRect();
-    alto = 20;
+    alto = 14;
     izq = c.right - alto - 8;
     arriba = c.top + (c.height - alto) / 2;
   }
   const ancho = (alto * 88.04) / 92.33;
+  const caja = `${alto}|${Math.min(izq, window.innerWidth - ancho - 4)}|${arriba}`;
+  if (icono.dataset.caja === caja) return;
+  icono.dataset.caja = caja;
   icono.style.height = `${alto}px`;
   icono.style.width = `${ancho}px`;
   icono.style.left = `${Math.min(izq, window.innerWidth - ancho - 4)}px`;
   icono.style.top = `${arriba}px`;
 }
-window.setInterval(avisar, 300);
+// En cada fotograma: así acompaña al título durante el cambio de pantalla, sin quedarse atrás.
+const seguir = () => {
+  avisar();
+  window.requestAnimationFrame(seguir);
+};
+window.requestAnimationFrame(seguir);
 
 // Para abrirlo desde la consola en el Mac.
 Object.assign(window, { herramientas: alternar });
