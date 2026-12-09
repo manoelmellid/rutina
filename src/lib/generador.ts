@@ -146,7 +146,10 @@ function crearElegidor(input: GeneradorInput, usadosEstaTanda: Set<string>) {
 
   const usadosRecientes = new Set<string>();
   if (input.semanasAntiRepeticion > 0) {
-    const desde = toISODate(addDays(parseISODate(input.rango.desde), -7 * input.semanasAntiRepeticion));
+    // Semanas naturales (lunes a domingo), no "los 7 días anteriores": con 1, no sale nada de la
+    // semana pasada entera ni de lo ya comido esta semana, aunque hayan pasado más de 7 días.
+    const lunes = startOfWeek(parseISODate(input.rango.desde));
+    const desde = toISODate(addDays(lunes, -7 * input.semanasAntiRepeticion));
     const hasta = toISODate(addDays(parseISODate(input.rango.desde), -1));
     for (const c of input.comidas) {
       if (c.platoId && c.fecha >= desde && c.fecha <= hasta) usadosRecientes.add(c.platoId);
