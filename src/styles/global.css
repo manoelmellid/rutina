@@ -15,6 +15,15 @@ body {
   -webkit-touch-callout: none;
 }
 
+/* En algunos iOS la app instalada se dibuja bajo la hora, pero iOS mide la ventana sin esa altura y
+   deja un hueco abajo. Alargar el documento hace que iOS vuelva a medir. Con el margen de arriba a 0
+   (la app empieza bajo la hora) vale 100% y no cambia nada. Ver SEGUIMIENTO.md, 2026-12-09. */
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 /* Los campos de texto sí necesitan selección/callout normal para poder editarlos. */
 input,
 textarea {
