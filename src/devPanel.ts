@@ -108,7 +108,36 @@ function inspeccionar(x: number, y: number): void {
   );
 }
 
-function medidas(): void {
+// Cambios de alto desde que arrancó la app: iOS a veces cambia el alto de la ventana al poco de abrirla.
+const cambiosAlto: string[] = [];
+const anotarAlto = () => {
+  const vv = window.visualViewport;
+  cambiosAlto.push(`${Math.round(performance.now())} ms: innerHeight ${innerHeight}, visualViewport ${vv ? px(vv.height) : '-'}`);
+  if (cambiosAlto.length > 12) cambiosAlto.shift();
+};
+anotarAlto();
+window.addEventListener('resize', anotarAlto);
+window.visualViewport?.addEventListener('resize', anotarAlto);
+
+function cajaFija(css: string): string {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;width:1px;visibility:hidden;pointer-events:none;${css}`;
+  document.body.append(el);
+  const r = el.getBoundingClientRect();
+  el.remove();
+  return `de ${px(r.top)} a ${px(r.bottom)} (alto ${px(r.height)})`;
+}
+
+function metaDe(doc: ParentNode, nombreMeta: string): string {
+  return doc.querySelector(`meta[name="${nombreMeta}"]`)?.getAttribute('content') ?? 'no hay';
+}
+
+function enMedia(q: string): string {
+  return window.matchMedia(q).matches ? 'sí' : 'no';
+}
+
+// Todo lo que sirve para entender cómo reparte iOS la pantalla. Se copia, no se enseña.
+async function textoMedidas(): Promise<string> {
   const sonda = document.createElement('div');
   sonda.style.cssText =
     'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
@@ -117,30 +146,113 @@ function medidas(): void {
   const seguras = `arriba ${s.paddingTop}, abajo ${s.paddingBottom}, izq ${s.paddingLeft}, der ${s.paddingRight}`;
   sonda.remove();
   const vv = window.visualViewport;
-  const raiz = document.documentElement.style;
-  const zonas = ['#root > div', '#root header', '#root main', '#root nav']
-    .map((sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return `${sel}: no está`;
-      const r = el.getBoundingClientRect();
-      return `${sel}: de ${px(r.top)} a ${px(r.bottom)}`;
+  const raiz = document.documentElement;
+  const raizEstilo = raiz.style;
+  const zona = (sel: string) => {
+    const el = document.querySelector(sel);
+    if (!el) return `${sel}: no está`;
+    const r = el.getBoundingClientRect();
+    const fondo = getComputedStyle(el).backgroundColor;
+    return `${sel}: de ${px(r.top)} a ${px(r.bottom)} (alto ${px(r.height)}), fondo ${fondo}`;
+  };
+  const zonas = ['html', 'body', '#root', '#root > div', '#root header', '#root main', '#root nav'].map(zona).join('\n');
+  const unidades = ['vh', 'svh', 'lvh', 'dvh']
+    .map((u) => `${u}: ${cajaFija(`left:0;top:0;height:100${u}`)}`)
+    .join('\n');
+  const x = Math.round(innerWidth / 2);
+  const puntos = [1, 5, innerHeight - 40, innerHeight - 1, innerHeight + 1, innerHeight + 10, innerHeight + 30, innerHeight + 46]
+    .map((y) => {
+      const el = document.elementFromPoint(x, y);
+      return `y=${y}: ${el ? nombre(el) : 'nada (fuera de la ventana)'}`;
     })
     .join('\n');
-  const instalada = window.matchMedia('(display-mode: standalone)').matches;
-  const oscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  escribir(
-    [
-      `Ruta: ${location.pathname}`,
-      `Instalada: ${instalada ? 'sí' : 'no'} · Modo oscuro: ${oscuro ? 'sí' : 'no'}`,
-      `Pantalla: ${screen.width}x${screen.height} (x${devicePixelRatio})`,
-      `Ventana: ${innerWidth}x${innerHeight}`,
-      `Zona visible: ${vv ? `${px(vv.width)}x${px(vv.height)}, desplazada ${px(vv.offsetTop)}` : 'no disponible'}`,
-      `--app-height: ${raiz.getPropertyValue('--app-height')}`,
-      `Márgenes seguros: ${seguras}`,
-      zonas,
-      navigator.userAgent,
-    ].join('\n'),
-  );
+  const sw = navigator.serviceWorker;
+  const registros = sw ? (await sw.getRegistrations()).length : 0;
+  const cachés = 'caches' in window ? (await caches.keys()).join(', ') || 'ninguna' : 'no disponible';
+
+  // El HTML que ve ahora el servidor, para compararlo con el que cargó esta app (¿caché vieja?).
+  let servidor = 'no se pudo leer';
+  try {
+    const parar = new AbortController();
+    const reloj = window.setTimeout(() => parar.abort(), 4000);
+    const r = await fetch(`/?medidas=${Date.now()}`, { cache: 'no-store', signal: parar.signal });
+    window.clearTimeout(reloj);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    servidor = [
+      `barra de estado: ${metaDe(doc, 'apple-mobile-web-app-status-bar-style')}`,
+      `viewport: ${metaDe(doc, 'viewport')}`,
+      `script: ${doc.querySelector('script[type="module"]')?.getAttribute('src') ?? 'no hay'}`,
+    ].join(' · ');
+  } catch {
+    /* sin conexión o bloqueado */
+  }
+
+  return [
+    `Medidas — ${new Date().toISOString()} — ${Math.round(performance.now())} ms desde que arrancó`,
+    `Ruta: ${location.pathname}`,
+    '',
+    '## Cómo está abierta',
+    `navigator.standalone: ${String((navigator as Navigator & { standalone?: boolean }).standalone)}`,
+    `display-mode: standalone ${enMedia('(display-mode: standalone)')}, fullscreen ${enMedia('(display-mode: fullscreen)')}, minimal-ui ${enMedia('(display-mode: minimal-ui)')}, browser ${enMedia('(display-mode: browser)')}`,
+    `Modo oscuro: ${enMedia('(prefers-color-scheme: dark)')} · Reducir transparencia: ${enMedia('(prefers-reduced-transparency: reduce)')} · Reducir movimiento: ${enMedia('(prefers-reduced-motion: reduce)')} · Contraste alto: ${enMedia('(prefers-contrast: more)')}`,
+    `Orientación vertical: ${enMedia('(orientation: portrait)')}`,
+    navigator.userAgent,
+    '',
+    '## Lo que dice la página que cargó esta app',
+    `barra de estado: ${metaDe(document, 'apple-mobile-web-app-status-bar-style')} · viewport: ${metaDe(document, 'viewport')}`,
+    `script: ${document.querySelector('script[type="module"]')?.getAttribute('src') ?? 'no hay'}`,
+    `theme-color: ${[...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute('content')).join(' / ')}`,
+    '',
+    '## Lo que dice ahora el servidor',
+    servidor,
+    `Service worker: ${sw?.controller ? 'controla esta página' : 'no controla'}, registros ${registros}`,
+    `Cachés: ${cachés}`,
+    '',
+    '## Pantalla y ventana',
+    `screen: ${screen.width}x${screen.height} (x${devicePixelRatio}), disponible ${screen.availWidth}x${screen.availHeight}`,
+    `window: inner ${innerWidth}x${innerHeight}, outer ${outerWidth}x${outerHeight}`,
+    `documentElement: client ${raiz.clientWidth}x${raiz.clientHeight}, scroll ${raiz.scrollWidth}x${raiz.scrollHeight}, scrollY ${px(scrollY)}`,
+    `visualViewport: ${vv ? `${px(vv.width)}x${px(vv.height)}, offsetTop ${px(vv.offsetTop)}, pageTop ${px(vv.pageTop)}, escala ${vv.scale}` : 'no disponible'}`,
+    `Márgenes seguros: ${seguras}`,
+    `Variables: --app-height ${raizEstilo.getPropertyValue('--app-height')}, --app-width ${raizEstilo.getPropertyValue('--app-width')}, --app-offset-top ${raizEstilo.getPropertyValue('--app-offset-top')}`,
+    '',
+    '## Cajas fijas (cómo las ve iOS)',
+    `arriba y abajo a 0: ${cajaFija('left:0;top:0;bottom:0')}`,
+    `pegada abajo: ${cajaFija('left:0;bottom:0;height:10px')}`,
+    `pegada arriba: ${cajaFija('left:0;top:0;height:10px')}`,
+    `100% de alto: ${cajaFija('left:0;top:0;height:100%')}`,
+    unidades,
+    '',
+    '## Zonas de la app',
+    zonas,
+    '',
+    '## Qué hay en cada punto de la pantalla (columna central)',
+    puntos,
+    '',
+    '## Cambios de alto desde que arrancó',
+    cambiosAlto.join('\n'),
+  ].join('\n');
+}
+
+// Se copia directo, sin enseñarlo. `ClipboardItem` con promesa: Safari solo deja copiar tras un
+// toque, y la medida espera a la red.
+async function copiarMedidas(): Promise<void> {
+  escribir('Midiendo…');
+  const trabajo = textoMedidas();
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({ 'text/plain': trabajo.then((t) => new Blob([t], { type: 'text/plain' })) }),
+    ]);
+    escribir(`Medidas copiadas (${(await trabajo).split('\n').length} líneas). Pégalas en un mensaje.`);
+  } catch {
+    const texto = await trabajo;
+    try {
+      await navigator.clipboard.writeText(texto);
+      escribir(`Medidas copiadas (${texto.split('\n').length} líneas). Pégalas en un mensaje.`);
+    } catch {
+      escribir(`${texto}\n\n(no se pudo copiar: haz una captura)`);
+    }
+  }
 }
 
 function verErrores(): void {
@@ -198,7 +310,7 @@ function abrir(): void {
     if (!lupa) marca(-1);
     escribir(lupa ? 'Toca la pantalla donde veas lo raro' : 'Lupa quitada');
   });
-  boton('Medidas', medidas);
+  boton('Copiar medidas', () => void copiarMedidas());
   boton('Errores', verErrores);
   boton('Copiar', () => void copiar());
   boton('↕', () => {
@@ -254,7 +366,7 @@ document.addEventListener('pointercancel', soltar);
 window.addEventListener('error', (e) => errores.push(`${e.message} (${e.filename}:${e.lineno})`));
 window.addEventListener('unhandledrejection', (e) => errores.push(`Promesa: ${String(e.reason)}`));
 
-// Aviso de que esta versión lleva el panel: una mariquita naranja (SF Symbol `ladybug`) junto al
+// Aviso de que esta versión lleva el panel: una mariquita roja (SF Symbol `ladybug`) junto al
 // título de cada pantalla. Flota fuera de `#root` y no se puede tocar, así que no mueve nada ni
 // cambia las medidas.
 const MARIQUITA =
@@ -271,7 +383,7 @@ function avisar(): void {
   if (!icono) {
     icono = document.createElement('div');
     icono.id = 'dev-aviso';
-    icono.style.cssText = 'position:fixed;z-index:99990;pointer-events:none;color:#ff9500';
+    icono.style.cssText = 'position:fixed;z-index:99990;pointer-events:none;color:#ff3b30';
     icono.innerHTML = MARIQUITA;
     document.body.append(icono);
   }
