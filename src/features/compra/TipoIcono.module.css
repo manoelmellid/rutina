@@ -1,0 +1,17 @@
+.icono {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.fruteria {
+  color: var(--tipo-fruteria);
+}
+
+.carniceria {
+  color: var(--tipo-carniceria);
+}
+
+.charcuteria {
+  color: var(--tipo-charcuteria);
+}

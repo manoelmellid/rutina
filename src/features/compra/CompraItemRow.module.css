@@ -63,3 +63,8 @@
   width: 12px;
   height: 12px;
 }
+
+/* Como el nombre tachado: el tipo se apaga cuando ya está comprado. */
+.tipoComprado {
+  opacity: 0.4;
+}

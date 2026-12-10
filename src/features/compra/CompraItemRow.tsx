@@ -1,5 +1,7 @@
 import { forwardRef } from 'react';
 import { IconXmark, IconCheck } from '../../components/icons';
+import type { TipoIngrediente } from '../../lib/tipos';
+import { TipoIcono } from './TipoIcono';
 import comunes from '../../styles/comunes.module.css';
 import styles from './CompraItemRow.module.css';
 
@@ -9,6 +11,7 @@ interface CompraItemRowProps {
   cantidadLabel?: string;
   origenLabel?: string;
   avisoObsoleto?: boolean;
+  tipo?: TipoIngrediente;
   onToggle: () => void;
   onDelete: () => void;
 }
@@ -16,7 +19,7 @@ interface CompraItemRowProps {
 // forwardRef (en vez de envolver en un <div> extra desde CompraScreen) para que .row siga siendo
 // hijo DIRECTO del grupo -- el separador entre filas depende de eso, un wrapper lo rompería.
 export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(function CompraItemRow(
-  { nombre, comprado, cantidadLabel, origenLabel, avisoObsoleto, onToggle, onDelete },
+  { nombre, comprado, cantidadLabel, origenLabel, avisoObsoleto, tipo, onToggle, onDelete },
   ref,
 ) {
   return (
@@ -37,6 +40,7 @@ export const CompraItemRow = forwardRef<HTMLDivElement, CompraItemRowProps>(func
         {cantidadLabel && <p className={styles.cantidad}>{cantidadLabel}</p>}
         {origenLabel && <p className={styles.origen}>{origenLabel}</p>}
       </button>
+      {tipo && <TipoIcono tipo={tipo} className={comprado ? styles.tipoComprado : undefined} />}
       <button type="button" className={`${comunes.botonQuitar} ${styles.deleteButton}`} onClick={onDelete} aria-label="Eliminar">
         <IconXmark />
       </button>

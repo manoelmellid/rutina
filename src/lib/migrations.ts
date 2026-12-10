@@ -12,6 +12,7 @@ import type {
   TipoComida,
   Unidad,
 } from './db';
+import { esTipoIngrediente } from './tipos';
 
 /** Fallback category — used as a read-time default and protected from deletion. */
 export const CATEGORIA_FALLBACK_ID = 'otros';
@@ -86,6 +87,8 @@ export function normalizeIngrediente(raw: Partial<Ingrediente> & { id: string })
       typeof raw.tamanoPaquete === 'number' && raw.tamanoPaquete > 0 ? raw.tamanoPaquete : null,
     diasAbierto:
       typeof raw.diasAbierto === 'number' && raw.diasAbierto > 0 ? raw.diasAbierto : null,
+    // Sin tipo no se guarda la clave (los ingredientes de antes siguen igual).
+    ...(esTipoIngrediente(raw.tipo) ? { tipo: raw.tipo } : {}),
   };
 }
 

@@ -42,3 +42,34 @@
   width: 100%;
   margin-bottom: var(--separacion);
 }
+
+/* Un solo tipo: tocar el elegido lo quita. Mismo aspecto que las categorías de plato. */
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--separacion);
+}
+
+.tipoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--color-card);
+  color: var(--color-text-secondary);
+  border: 0.5px solid var(--color-border);
+}
+
+.tipoChipActivo {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+}
+
+/* El icono de color pasa a blanco sobre el fondo azul. */
+.tipoChipActivo svg {
+  color: #fff;
+}

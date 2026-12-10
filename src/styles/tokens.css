@@ -8,6 +8,10 @@
   --color-danger: #ff3b30;
   --color-success: #34c759;
   --color-switch-off: rgba(120, 120, 128, 0.16);
+  /* Tipo de ingrediente en la lista de la compra. Iguales en claro y oscuro. */
+  --tipo-fruteria: #34c759;
+  --tipo-carniceria: #ff3b30;
+  --tipo-charcuteria: #e0a800;
 
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
 

@@ -8,6 +8,7 @@ import { IconPlus, IconDespensa, IconIngredientes } from '../components/icons';
 import type { LayoutContext } from '../lib/layoutContext';
 import { etiquetaOrigen, reconciliarListaCompra, ventanaCompra } from '../lib/compra';
 import { formatCantidad } from '../lib/units';
+import { ordenTipo } from '../lib/tipos';
 import {
   addToDespensa,
   deleteItemCompra,
@@ -156,7 +157,13 @@ export function CompraScreen() {
   if (loading) return null;
 
   const comprados = items.filter((i) => i.comprado);
-  const ordenados = [...items].sort((a, b) => Number(a.comprado) - Number(b.comprado));
+  // Pendientes primero y comprados al final; dentro de cada grupo, juntos los del mismo tipo
+  // (charcutería, carnicería, frutería, sin tipo). `sort` es estable: el resto no cambia de orden.
+  const tipoDe = (item: ItemCompra) =>
+    item.ingredienteId ? ingredienteById.get(item.ingredienteId)?.tipo : undefined;
+  const ordenados = [...items].sort(
+    (a, b) => Number(a.comprado) - Number(b.comprado) || ordenTipo(tipoDe(a)) - ordenTipo(tipoDe(b)),
+  );
 
   return (
     <div>
@@ -202,6 +209,7 @@ export function CompraScreen() {
                 cantidadLabel={cantidadLabel}
                 origenLabel={origenLabel}
                 avisoObsoleto={avisoObsoleto}
+                tipo={ing?.tipo}
                 onToggle={() => handleToggle(item)}
                 onDelete={() => handleDelete(item)}
               />

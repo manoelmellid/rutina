@@ -5,6 +5,8 @@ import { SegmentedControl } from '../../components/SegmentedControl';
 import { formatCantidad, parseCantidad } from '../../lib/units';
 import { hayCoincidencia } from '../../lib/nombres';
 import { camposCentrados } from '../../lib/centrarCampo';
+import { TIPOS_INGREDIENTE, type TipoIngrediente } from '../../lib/tipos';
+import { TipoIcono } from './TipoIcono';
 import type { Ingrediente, Unidad } from '../../lib/db';
 
 interface IngredienteDetailProps {
@@ -40,6 +42,7 @@ export function IngredienteDetail({
   const [dias, setDias] = useState(
     ingrediente.diasAbierto !== null ? String(ingrediente.diasAbierto) : '',
   );
+  const [tipo, setTipo] = useState<TipoIngrediente | undefined>(ingrediente.tipo);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const nombreDuplicado = hayCoincidencia(nombre, ingredientes, ingrediente.id);
@@ -72,6 +75,7 @@ export function IngredienteDetail({
       unidad,
       tamanoPaquete,
       diasAbierto: Number.isFinite(diasNum) && diasNum > 0 ? diasNum : null,
+      tipo,
     });
   }
 
@@ -141,6 +145,21 @@ export function IngredienteDetail({
         value={dias}
         onChange={(e) => setDias(e.target.value)}
       />
+
+      <p className={comunes.tituloCampo}>Tipo (opcional)</p>
+      <div className={styles.tipos}>
+        {TIPOS_INGREDIENTE.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            className={`${styles.tipoChip} ${tipo === t.value ? styles.tipoChipActivo : ''}`}
+            onClick={() => setTipo((actual) => (actual === t.value ? undefined : t.value))}
+          >
+            <TipoIcono tipo={t.value} />
+            {t.label}
+          </button>
+        ))}
+      </div>
 
       <button type="button" className={comunes.botonGrande} onClick={handleSave}>
         Guardar cambios

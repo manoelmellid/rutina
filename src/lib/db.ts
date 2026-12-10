@@ -9,6 +9,7 @@ import {
   normalizeItemCompra,
   normalizePlato,
 } from './migrations';
+import type { TipoIngrediente } from './tipos';
 
 export type TipoComida = 'comida' | 'cena';
 export type Especial = 'tupper' | 'fuera';
@@ -33,6 +34,7 @@ export interface Ingrediente {
   unidad: Unidad; // required, fixed once chosen
   tamanoPaquete: number | null; // package size in the base unit; null = a granel (deli/butcher)
   diasAbierto: number | null; // shelf life (days) once opened; null = no expiry tracking
+  tipo?: TipoIngrediente; // frutería / carnicería / charcutería; ausente = sin tipo
 }
 
 export interface PlatoIngrediente {
