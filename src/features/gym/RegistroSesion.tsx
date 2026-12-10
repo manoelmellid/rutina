@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { MarkdownView } from '../../components/MarkdownView';
 import {
   deleteBorrador,
@@ -55,6 +56,7 @@ export function RegistroSesion({
   // Copia síncrona del borrador: dos cambios seguidos no pueden partir de un estado atrasado.
   const borradorRef = useRef(borradorInicial);
   const [recienGuardado, setRecienGuardado] = useState(false);
+  const [avisarFaltan, setAvisarFaltan] = useState(false);
 
   function fijarBorrador(b: BorradorEntreno | null) {
     borradorRef.current = b;
@@ -122,7 +124,18 @@ export function RegistroSesion({
 
   const aGuardar = construirEjercicios(sesion.ejercicios, estadoDe, guardado, 0);
 
+  // Ejercicios a los que aún les falta el ✓ verde (todas las series que marca la rutina).
+  const sinTerminar = sesion.ejercicios.filter((ej) => ej.series !== null && !completo(ej, estadoDe(ej))).length;
+  // Ya guardado y sin cambios desde entonces: no hay nada nuevo que guardar.
+  const sinCambios = !!guardado && !borrador;
+
+  function pedirGuardar() {
+    if (sinTerminar > 0) setAvisarFaltan(true);
+    else guardar();
+  }
+
   async function guardar() {
+    setAvisarFaltan(false);
     const entreno: Entreno = {
       id: `${fecha}__${dia}`,
       fecha,
@@ -172,7 +185,9 @@ export function RegistroSesion({
 
       {registrable && (
         <>
-          <button type="button" className={`${comunes.botonGrande} ${styles.guardar}`} disabled={!aGuardar.length} onClick={guardar}>
+          <button type="button" className={`${comunes.botonGrande} ${styles.guardar}`} disabled={!aGuardar.length || sinCambios}
+            onClick={pedirGuardar}
+          >
             Guardar entreno
           </button>
           <p className={styles.estado} role="status">
@@ -187,6 +202,21 @@ export function RegistroSesion({
             )}
           </p>
         </>
+      )}
+
+      {avisarFaltan && (
+        <ConfirmDialog
+          title="Faltan ejercicios por terminar"
+          message={
+            sinTerminar === 1
+              ? 'Hay 1 ejercicio sin el ✓ verde. ¿Guardar el entreno así?'
+              : `Hay ${sinTerminar} ejercicios sin el ✓ verde. ¿Guardar el entreno así?`
+          }
+          confirmLabel="Guardar así"
+          cancelLabel="Seguir"
+          onConfirm={guardar}
+          onCancel={() => setAvisarFaltan(false)}
+        />
       )}
     </div>
   );

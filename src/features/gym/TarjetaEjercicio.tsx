@@ -136,7 +136,7 @@ export function TarjetaEjercicio({
                     className={styles.campo}
                     inputMode="decimal"
                     aria-label={`${ejercicio.nombre}, serie ${i + 1}, peso en kg`}
-                    placeholder={ejercicio.peso === '' && i === 0 ? 'corporal' : ''}
+                    placeholder={ejercicio.peso === '' && estado.filas.slice(0, i).every((f) => !f.peso) ? 'corporal' : ''}
                     value={fila.peso}
                     onFocus={(e) => e.target.select()}
                     onChange={(e) => cambiarFila(i, { peso: soloPeso(e.target.value) })}
